@@ -31,6 +31,9 @@ LIMITS = {
 
 # Meter offset seen at zero current (0.4-0.9 W was observed on idle plugs).
 P_OFFSET_W = 1.0
+# Lowest current the module reports; below it the current field reads 0 while the
+# power register can still show a few watts (seen on 2026-12-08: 2.4-3.0 W at 0 A).
+I_FLOOR_A = 0.02
 
 
 def load_channel(df: pd.DataFrame, node: str, tz: Optional[str] = "Asia/Kolkata") -> pd.DataFrame:
@@ -54,8 +57,11 @@ def quality_flags(df: pd.DataFrame, rated_w: float = 2300.0) -> pd.DataFrame:
     for f, (lo, hi) in LIMITS.items():
         fl[f"range_{f}"] = (df[f] < lo) | (df[f] > hi)
     fl["range_active_power"] |= df["active_power"] > rated_w
-    # Real power with no current beyond the known meter offset.
-    fl["power_without_current"] = (df["current"] == 0) & (df["active_power"] > P_OFFSET_W)
+    # Real power with no current. The meter reports 0 A below roughly 0.02 A, so a
+    # genuine small load still shows power up to I_FLOOR_A * V (about 4.8 W at 240 V),
+    # plus the idle offset. Only power above that bound is inconsistent with I == 0.
+    bound = I_FLOOR_A * df["voltage"].fillna(230.0) + P_OFFSET_W
+    fl["power_without_current"] = (df["current"] == 0) & (df["active_power"] > bound)
     # Energy counter must not run backwards.
     fl["energy_regress"] = df["energy"].diff() < 0
     # Exact repeat of the full measurement vector (candidate stuck value). Idle
