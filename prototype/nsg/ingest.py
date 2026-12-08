@@ -34,6 +34,8 @@ P_OFFSET_W = 1.0
 # Lowest current the module reports; below it the current field reads 0 while the
 # power register can still show a few watts (seen on 2026-12-08: 2.4-3.0 W at 0 A).
 I_FLOOR_A = 0.02
+# Consecutive identical (V, I, P) readings before a stuck-value flag is raised.
+REPEAT_RUN = 4
 
 
 def load_channel(df: pd.DataFrame, node: str, tz: Optional[str] = "Asia/Kolkata") -> pd.DataFrame:
@@ -64,11 +66,16 @@ def quality_flags(df: pd.DataFrame, rated_w: float = 2300.0) -> pd.DataFrame:
     fl["power_without_current"] = (df["current"] == 0) & (df["active_power"] > bound)
     # Energy counter must not run backwards.
     fl["energy_regress"] = df["energy"].diff() < 0
-    # Exact repeat of the full measurement vector (candidate stuck value). Idle
+    # Stuck value: the same V, I, P vector repeated for a run. One exact repeat is
+    # normal for a steady load at 0.1 V / 0.001 A / 0.1 W resolution (seen on a real
+    # speaker), so only runs of REPEAT_RUN identical readings are flagged. Idle
     # all-zero rows are excluded: they repeat legitimately.
-    cols = ["voltage", "current", "active_power", "reactive_power"]
-    same = (df[cols].diff().abs().sum(axis=1) == 0) & (df["current"] > 0)
-    fl["repeat"] = same
+    cols = ["voltage", "current", "active_power"]
+    dif = df[cols].diff()
+    # The first row has no predecessor (diff is NaN), so it can never be a repeat.
+    same = dif.notna().all(axis=1) & (dif.abs().sum(axis=1) == 0) & (df["current"] > 0)
+    run = same.groupby((~same).cumsum()).cumsum()
+    fl["repeat"] = run >= REPEAT_RUN
     return fl
 
 

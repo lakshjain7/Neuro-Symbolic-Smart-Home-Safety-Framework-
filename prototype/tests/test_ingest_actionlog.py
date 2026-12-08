@@ -58,11 +58,21 @@ def test_small_load_below_current_floor_is_not_flagged():
 
 
 def test_energy_regress_and_repeat():
-    t = _times("2026-12-08 16:00:00", 4)
-    df = _frame(t, [0.07] * 4, [9.0] * 4, energy=[5, 6, 5, 5])
+    t = _times("2026-12-08 16:00:00", 7)
+    df = _frame(t, [0.07] * 7, [9.0] * 7, energy=[5, 6, 5, 5, 5, 5, 5])
     fl = ingest.quality_flags(ingest.load_channel(df, "n"))
     assert fl["energy_regress"].iloc[2]
-    assert fl["repeat"].iloc[1:].all()  # identical vector, non-idle: candidate stuck value
+    # Identical non-idle vector for a run: flagged once the run reaches REPEAT_RUN.
+    assert list(fl["repeat"]) == [False, False, False, False, True, True, True]
+
+
+def test_single_exact_repeat_is_normal_for_a_steady_load():
+    # A real steady speaker repeats (V, I, P) exactly now and then at this resolution.
+    t = _times("2026-12-08 16:00:00", 6)
+    df = _frame(t, [0.081] * 6, [10.0] * 6, voltage=240.0)
+    df.loc[[1, 3, 4], "voltage"] = [240.2, 240.4, 240.1]  # voltage moves between repeats
+    fl = ingest.quality_flags(ingest.load_channel(df, "n"))
+    assert not fl["repeat"].any()
 
 
 def test_idle_zero_rows_are_not_repeat_flags():
