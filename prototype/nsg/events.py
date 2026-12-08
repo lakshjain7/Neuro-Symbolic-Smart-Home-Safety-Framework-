@@ -162,3 +162,12 @@ def _empty() -> pd.DataFrame:
     ev["kind"] = pd.Series(dtype=object)
     ev["direction"] = pd.Series(dtype=object)
     return ev
+
+
+def concat_events(frames) -> pd.DataFrame:
+    """Combine per-node event tables. Empty tables are dropped first, because an
+    empty frame has no timezone and would turn the time column into plain objects."""
+    parts = [f for f in frames if len(f)]
+    if not parts:
+        return _empty()
+    return pd.concat(parts, ignore_index=True).sort_values("time").reset_index(drop=True)

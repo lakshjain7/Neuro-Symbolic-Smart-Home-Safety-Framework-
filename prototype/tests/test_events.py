@@ -83,3 +83,13 @@ def test_step_down_direction():
     rows = [(240.0, 0.086, 11.0)] * 5 + [(240.0, 0.0, 0.0)] * 5
     ev = events.detect_events(_chan(rows), "n")
     assert len(ev) == 1 and ev.iloc[0]["direction"] == "off" and ev.iloc[0]["dP"] < -10
+
+
+def test_concat_events_skips_empty_frames_and_keeps_tz():
+    on = events.detect_events(_chan(PZEM2_ON), "pzem2")
+    flat = events.detect_events(_chan(PZEM3_FLAT), "pzem3")
+    assert len(flat) == 0
+    both = events.concat_events([on, flat])
+    assert len(both) == 1
+    assert str(both["time"].dt.tz) == "Asia/Kolkata"
+    assert len(events.concat_events([flat, flat])) == 0
