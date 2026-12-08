@@ -29,7 +29,7 @@ import pandas as pd
 
 EDGE_COLUMNS = [
     "kind", "src", "dst", "n_src", "hits", "prob", "chance", "lift",
-    "delay_s", "jitter_s", "overlap_ratio", "p", "q",
+    "delay_s", "jitter_s", "overlap_ratio", "p", "q", "role",
 ]
 
 
@@ -286,11 +286,18 @@ def learn_relations(
     else:
         keep_ovl = ovl
     out = pd.concat([keep_seq, keep_ovl], ignore_index=True)
-    return out.sort_values("q").reset_index(drop=True) if len(out) else out
+    if not len(out):
+        return out
+    # Role: relations are about what STARTS. A sequence ending in an 'on' event is a trigger.
+    # One ending in an 'off' event is usually an echo: if B starts after A, B's end also lines
+    # up with A's events through the shared durations, without being a second relation.
+    out["role"] = np.where(out["kind"] != "sequence", "relation",
+                           np.where(out["dst"].str.endswith(":on"), "trigger", "echo"))
+    return out.sort_values("q").reset_index(drop=True)
 
 
 def adjacency(edges: pd.DataFrame, nodes: List[str]) -> np.ndarray:
-    """Node-level weighted adjacency for a graph model.
+    """Node-level weighted adjacency for a graph model (echo edges are skipped).
 
     A[i, j] for a sequence edge i -> j is the excess probability (prob - chance).
     Parallel edges add a symmetric positive weight; exclusion edges a symmetric
@@ -298,6 +305,8 @@ def adjacency(edges: pd.DataFrame, nodes: List[str]) -> np.ndarray:
     """
     ix = {n: i for i, n in enumerate(nodes)}
     A = np.zeros((len(nodes), len(nodes)))
+    if "role" in edges.columns:
+        edges = edges[edges["role"] != "echo"]       # echoes are not separate relations
     for _, r in edges.iterrows():
         if r["kind"] == "sequence":
             s, d = r["src"].split(":")[0], r["dst"].split(":")[0]

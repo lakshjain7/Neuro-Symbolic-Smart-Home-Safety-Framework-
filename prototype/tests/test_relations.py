@@ -130,3 +130,28 @@ def test_adjacency_signs_and_shape():
 def test_no_events_returns_empty():
     ev = _ev([(10.0, "a", "on")])
     assert len(rel.learn_relations(ev, T0, T1)) == 0
+
+
+def test_edges_ending_in_off_are_marked_as_echoes_and_skipped_in_adjacency():
+    # b ON follows a ON; a long shared duration also lines up the ends (a off -> b off).
+    rng = np.random.default_rng(21)
+    rows = []
+    for t in _poisson(rng, 700):
+        dur = rng.uniform(200, 500)
+        rows += [(t, "a", "on"), (t + dur, "a", "off")]
+        if rng.random() < 0.9:
+            d2 = dur + rng.normal(0, 20)
+            rows += [(t + 100 + rng.normal(0, 10), "b", "on"), (t + 100 + d2, "b", "off")]
+    ev = _ev([r for r in rows if r[0] < SPAN])
+    edges = rel.learn_relations(ev, T0, T1, seed=2)
+    seq = edges[edges["kind"] == "sequence"]
+    assert (seq[seq["dst"].str.endswith(":on")]["role"] == "trigger").all()
+    assert (seq[seq["dst"].str.endswith(":off")]["role"] == "echo").all()
+    assert (seq["role"] == "echo").any(), "the a-off -> b-off echo should have been found and labelled"
+    # Sequence edges only: the parallel edge found in this scenario is symmetric by design.
+    A = rel.adjacency(edges[edges["kind"] == "sequence"], ["a", "b"])
+    assert A[0, 1] > 0.6          # the a:on -> b:on trigger
+    assert A[1, 0] == 0           # the b:on -> a:off echo is not a b -> a relation
+    # and a parallel edge does show up, as two-way weight
+    Ap = rel.adjacency(edges[edges["kind"] == "parallel"], ["a", "b"])
+    assert Ap[0, 1] == Ap[1, 0] > 0
