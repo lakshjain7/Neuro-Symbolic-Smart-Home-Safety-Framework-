@@ -45,6 +45,8 @@ def test_quality_flags_range_and_power_without_current():
     fl = ingest.quality_flags(ingest.load_channel(df, "n"))
     # 0.7 W at 0 A is the known meter offset: not flagged. 25 W at 0 A is.
     assert list(fl["power_without_current"]) == [False, True, False, False]
+    assert fl["range_current"].iloc[3]
+    assert not fl["range_current"].iloc[2]
 
 
 def test_small_load_below_current_floor_is_not_flagged():
@@ -53,8 +55,6 @@ def test_small_load_below_current_floor_is_not_flagged():
     df = _frame(t, [0.0, 0.0, 0.0], [2.4, 3.0, 5.5], voltage=240.0)
     fl = ingest.quality_flags(ingest.load_channel(df, "n"))
     assert list(fl["power_without_current"]) == [False, False, False]
-    assert fl["range_current"].iloc[3]
-    assert not fl["range_current"].iloc[2]
 
 
 def test_energy_regress_and_repeat():
