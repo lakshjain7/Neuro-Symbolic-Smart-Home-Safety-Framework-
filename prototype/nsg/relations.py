@@ -70,6 +70,20 @@ def _shift_times(t: np.ndarray, shift: float, span: float) -> np.ndarray:
     return np.sort(np.mod(t + shift, span))
 
 
+def _null_times(t: np.ndarray, rng, span: float, null: str, jitter_s: float) -> np.ndarray:
+    """One draw of the null for the destination stream.
+
+    ``shift``  rotate the whole stream by a random amount (keeps its internal rhythm).
+    ``jitter`` move every event independently by U(-J, J) (keeps slow structure such as a
+               fixed trial period, destroys only timing finer than J). Use it when the
+               recording has a regular protocol rhythm: a rotation by a multiple of the
+               period re-aligns the streams, so the shift null is too easy to match.
+    """
+    if null == "jitter":
+        return np.sort(np.clip(t + rng.uniform(-jitter_s, jitter_s, size=len(t)), 0.0, span))
+    return _shift_times(t, rng.uniform(0, span), span)
+
+
 def state_intervals(ev: pd.DataFrame, node: str, t0: pd.Timestamp, t1: pd.Timestamp) -> List[Tuple[float, float]]:
     """ON intervals (seconds from t0) of a node, from its on/off step events.
 
@@ -145,7 +159,7 @@ def _band_matrix(src: np.ndarray, dst: np.ndarray, edges: List[float]):
     return bands, hit, idx
 
 
-def _refine_probability(src, dst, delay, jitter, min_lag_s, span, rng, n_shuffle=200):
+def _refine_probability(src, dst, delay, jitter, min_lag_s, span, rng, n_shuffle=200, null="shift", jitter_s=150.0):
     """Probability that B follows A in the learned delay band, corrected for chance.
 
     The detection band is chosen to maximise significance, so it can be narrower than
@@ -160,7 +174,7 @@ def _refine_probability(src, dst, delay, jitter, min_lag_s, span, rng, n_shuffle
     def rate(d):
         return float(np.mean(np.searchsorted(d, src + hi, "left") > np.searchsorted(d, src + lo, "left")))
     r = rate(dst)
-    c = float(np.mean([rate(_shift_times(dst, rng.uniform(0, span), span)) for _ in range(n_shuffle)]))
+    c = float(np.mean([rate(_null_times(dst, rng, span, null, jitter_s)) for _ in range(n_shuffle)]))
     prob = float(np.clip((r - c) / (1 - c), 0, 1)) if c < 1 else np.nan
     return prob, c, (r / c if c > 0 else np.inf)
 
@@ -174,6 +188,8 @@ def learn_sequences(
     min_src: int = 6,
     n_perm: int = 500,
     seed: int = 0,
+    null: str = "shift",
+    jitter_s: float = 150.0,
 ) -> pd.DataFrame:
     """Lagged 'A then B' edges between different nodes.
 
@@ -199,7 +215,7 @@ def learn_sequences(
             obs_counts = hit.sum(axis=1).astype(float)
             null_counts = np.empty((n_perm, len(bands)))
             for k in range(n_perm):
-                _, h, _ = _band_matrix(src, _shift_times(dst, rng.uniform(0, span), span), edges)
+                _, h, _ = _band_matrix(src, _null_times(dst, rng, span, null, jitter_s), edges)
                 null_counts[k] = h.sum(axis=1)
             mu = null_counts.mean(axis=0)
             sd = null_counts.std(axis=0)
@@ -216,7 +232,7 @@ def learn_sequences(
             lags = first[np.isfinite(first)] if len(dst) else np.array([])
             delay = float(np.median(lags)) if len(lags) else np.nan
             jit = float(1.4826 * np.median(np.abs(lags - np.median(lags)))) if len(lags) else np.nan
-            prob, chance, lift = _refine_probability(src, dst, delay, jit, min_lag_s, span, rng)
+            prob, chance, lift = _refine_probability(src, dst, delay, jit, min_lag_s, span, rng, null=null, jitter_s=jitter_s)
             rows.append({
                 "kind": "sequence", "src": f"{a[0]}:{a[1]}", "dst": f"{b[0]}:{b[1]}",
                 "n_src": n_src, "hits": hits, "prob": prob, "chance": chance,
@@ -276,7 +292,7 @@ def learn_relations(
 ) -> pd.DataFrame:
     """All relation types; returns only edges that pass the q-value and effect-size bars."""
     seq = learn_sequences(ev, t0, t1, **{k: v for k, v in kw.items() if k in
-                                          ("window_s", "min_lag_s", "min_src", "n_perm", "seed")})
+                                          ("window_s", "min_lag_s", "min_src", "n_perm", "seed", "null", "jitter_s")})
     ovl = learn_overlaps(ev, t0, t1, **{k: v for k, v in kw.items() if k in ("n_perm", "seed", "min_on_s")})
     keep_seq = seq[(seq["q"] < alpha) & (seq["lift"] >= min_lift) & (seq["hits"] >= 4)] if len(seq) else seq
     if len(ovl):

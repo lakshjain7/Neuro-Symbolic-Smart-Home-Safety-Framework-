@@ -155,3 +155,31 @@ def test_edges_ending_in_off_are_marked_as_echoes_and_skipped_in_adjacency():
     # and a parallel edge does show up, as two-way weight
     Ap = rel.adjacency(edges[edges["kind"] == "parallel"], ["a", "b"])
     assert Ap[0, 1] == Ap[1, 0] > 0
+
+
+def _periodic_protocol(seed, planted, n=12, period=310.0):
+    """A repeating trial rhythm (period ~5 min). planted: B follows A by 65-123 s."""
+    t0 = pd.Timestamp("2026-12-12 13:00", tz="Asia/Kolkata")
+    r = np.random.default_rng(seed)
+    a = np.arange(n) * period + 30 + r.uniform(-40, 40, n)
+    b = a + r.uniform(65, 123, n) if planted else np.arange(n) * period + r.uniform(0, period, n)
+    rows = [(t0 + pd.Timedelta(seconds=float(t)), "A", "step", "on") for t in a]
+    rows += [(t0 + pd.Timedelta(seconds=float(t)), "B", "step", "on") for t in b]
+    ev = pd.DataFrame(rows, columns=["time", "node", "kind", "direction"])
+    return ev, t0, t0 + pd.Timedelta(seconds=n * period + 200)
+
+
+def _p_ab(seed, planted, null):
+    ev, t0, t1 = _periodic_protocol(seed, planted)
+    sq = rel.learn_sequences(ev, t0, t1, n_perm=300, seed=seed, null=null, jitter_s=150.0)
+    return float(sq[(sq.src == "A:on") & (sq.dst == "B:on")].p.iloc[0])
+
+
+def test_jitter_null_recovers_a_planted_delay_inside_a_periodic_protocol():
+    ps = np.array([_p_ab(s, True, "jitter") for s in range(10)])
+    assert np.mean(ps < 0.05) >= 0.8
+
+
+def test_jitter_null_does_not_invent_a_relation_in_a_periodic_protocol():
+    ps = np.array([_p_ab(s, False, "jitter") for s in range(20)])
+    assert np.mean(ps < 0.05) <= 0.15
