@@ -55,6 +55,8 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - F14 [composed] Time-context model (nsg/context.py), 3 simulated zones, anomaly = light+fan at night, 14 test days x 10 seeds. Threshold-free AUC, step schedule (switch exactly at 07/22): global 0.52-0.56, hard day/night bins 0.97-0.98, kernel(bw 0.5-1 h) 0.95-0.98, oracle with true probabilities 0.99. So context is essential (global is chance) but the kernel does NOT beat hard bins when the schedule really is a step at the bin edge.
 - F15 [composed] Smooth (logistic) schedule with edges not at the hard-bin cut: deep night (00-04) AUC kernel 0.95-0.96 vs hard bins 0.80-0.82 vs global 0.39. Interpolation pays off only when boundaries are gradual or unknown. The 22:00-23:30 test row is not a valid anomaly test (light is truly on about half the time there); the kernel's 0.55 is the correct answer and the hard bins' 0.80 came from wrongly calling it night.
 - F16 [composed] Leave-one-day-out bandwidth choice on 28 days: log-lik best at 1 h (-1.578), -1.583 at 0.5 h, -1.586 at 2 h, worse beyond. Fixed-quantile (0.999) alarms are poor: at 28 days kernel(0.5) detects 41% with 1.2 false alarms/day, because the injected combination is only about 1.4% likely at night (light 2% x fan 70%); rank-based AUC is the fair comparison, an operating threshold still has to be chosen. Few training days hurt: with 3 days, 26 false alarms/day.
+- F17 [real] Device classes on the real session events: charger (12 W, pf 0.59) and speaker (4.6 W) -> smps_small, mixer (226 W, pf 0.74) -> motor; 45/45 ON steps classified consistently, none disagree.
+- F18 [real states + composed model] Stand-in test: real charger->'light-like' zone, mixer->'fan-like' zone, replayed into the simulated-household model. Charger+mixer both ON (12 of 116 minutes): S = 1.19 at the real hour (13-15 h), 4.83 when the same states are replayed at 03:00 (threshold 3.86, flagged). Caveat: a class carries the power signature, not the usage habit. Mapping a charger to 'light-like' also makes a charger on at night look anomalous (other states: S 2.9 by day, 4.1 at night; 76% of replayed minutes flagged), which is wrong if chargers run overnight. Stand-ins therefore need a habit prior per role, not just a class. Demo of the mechanism only; 2 h of real data cannot validate a daily pattern.
 - F13 [real] The speaker `on` logged at 15:11:35 in the held-out block is not a true switch event: the speaker had been left on (user note at 15:11:30).
 
 ## 4. Mistakes (so they are not repeated)
@@ -69,7 +71,7 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 
 ## 5. Open items
 
-- Time-context model built and tested on simulated data only (F14-F16); next: real-event demo via zone_states, operating-threshold choice, device-class stand-in test on real events (charger/speaker -> smps_small, mixer -> motor).
+- Time-context model: tested on simulated data (F14-F16) and as a stand-in demo on real events (F17-F18). Still open: operating-threshold choice, a per-role habit prior, validation on a multi-day real recording.
 - Baselines (Isolation Forest, linear predictor) and graph ablation (none / fully connected / learned, with the supply-sag edge): not built.
 - Cause attribution table beyond the first-cause field: partial.
 - README still has unsupported claims (92%, 94.3%, 88.7%, A3TGCN2, "6 anomaly classes"); `docs/RESEARCH_PLAN.md` still describes the older design; draft `prototype/configs/default_registry.yaml`, `registry.py`, `scenario.py` assume 1 s sampling.
