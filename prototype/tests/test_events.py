@@ -93,3 +93,20 @@ def test_concat_events_skips_empty_frames_and_keeps_tz():
     assert len(both) == 1
     assert str(both["time"].dt.tz) == "Asia/Kolkata"
     assert len(events.concat_events([flat, flat])) == 0
+
+
+def test_coherent_short_load_pulse_is_on_then_off_not_a_spike():
+    # a 60 s appliance run is two samples at 20 s spacing: P and S rise together at pf ~0.76
+    idle = [(241.0, 0.0, 0.4)] * 4
+    run = [(241.0, 1.25, 229.0), (241.0, 1.0, 180.0)]
+    ev = events.detect_events(_chan(idle + run + idle), "pzem3")
+    assert set(ev["kind"]) == {"step"}
+    assert list(ev["direction"]) == ["on", "off"]
+    assert ev.iloc[0]["dP"] > 200
+
+
+def test_power_only_glitch_stays_a_spike():
+    # P jumps while I and V are unchanged: not a physical load, so not an on/off pair
+    rows = [(240.5, 0.5, 60.0)] * 4 + [(240.5, 0.5, 400.0)] + [(240.5, 0.5, 60.0)] * 4
+    ev = events.detect_events(_chan(rows), "n")
+    assert list(ev["kind"]) == ["spike"]

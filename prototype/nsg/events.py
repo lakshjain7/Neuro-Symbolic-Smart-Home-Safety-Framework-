@@ -113,7 +113,14 @@ def detect_events(
             net_p = abs(p[b[1] + 1] - p[a[0]])
             net_s = abs(s[b[1] + 1] - s[a[0]])
             if b[0] == a[1] + 1 and b[2] == -a[2] and net_p < thr_p and net_s < thr_s:
-                merged.append(("spike", a[0], b[1]))
+                # A short pulse is a real load when P and S moved together at a plausible
+                # power factor (a 60 s appliance run is only 2-3 samples at 20 s spacing).
+                # A glitch moves one field, so dP/dS falls outside the physical range.
+                if _coherent(dp[a[0]], ds[a[0]], thr_p) and _coherent(dp[b[1]], ds[b[1]], thr_p):
+                    merged.append(("step", a[0], a[1]))
+                    merged.append(("step", b[0], b[1]))
+                else:
+                    merged.append(("spike", a[0], b[1]))
                 g += 2
                 continue
         merged.append(("step", a[0], a[1]))
@@ -126,6 +133,13 @@ def detect_events(
         return _empty()
     ev = pd.DataFrame(rows, columns=EVENT_COLUMNS)
     return ev.sort_values("time").reset_index(drop=True)
+
+
+def _coherent(d_p: float, d_s: float, thr_p: float, pf_lo: float = 0.15, pf_hi: float = 1.05) -> bool:
+    """True when a step in P is matched by a step in S with a physical power factor."""
+    if abs(d_p) < thr_p or abs(d_s) < 1e-6 or np.sign(d_p) != np.sign(d_s):
+        return False
+    return pf_lo <= d_p / d_s <= pf_hi
 
 
 def _row(t, p, s, node, kind, i0, i1, gap=np.nan) -> dict:
