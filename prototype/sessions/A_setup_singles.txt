@@ -1,0 +1,42 @@
+# Session A - setup, idle baseline, single-device runs (about 28 min)
+# Plug map: 1 = phone charger, 2 = speaker, 3 = mixer.
+NOTE phase A start; plug map 1=charger 2=speaker 3=mixer | Press Enter now to log the plug map
+SAY | SETUP. Main switch ON. Mixer in plug 3 (switch OFF, knob 0, jar a third full of water, lid on). Speaker in plug 2 (OFF). Phone charger in plug 1 with NO phone on it. Extension box NOT used in this session.
+NOTE idle baseline start | Press Enter, then touch NOTHING for 5 minutes
+WAIT 300 | idle baseline, touch nothing
+NOTE idle baseline end | Press Enter
+ACT 3 on mixer ; A1 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 60 | rest, mixer must cool
+ACT 3 on mixer ; A2 speed 2 | Mixer ON at speed 2; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 60 | rest, mixer must cool
+ACT 3 on mixer ; A3 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 40 | mixer running at speed 1
+NOTE speed 2 | Turn the knob to speed 2; press Enter in the same moment
+WAIT 40 | mixer running at speed 2
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 60 | rest, mixer must cool
+ACT 2 on speaker ; S1 volume low | Start the speaker playing; press Enter in the same moment
+WAIT 90 | speaker playing
+NOTE volume up | Turn the volume up a little; press Enter in the same moment
+WAIT 45 | speaker playing louder
+ACT 2 off speaker | Stop the speaker; press Enter in the same moment
+WAIT 45 | rest
+ACT 2 on speaker ; S2 volume medium | Start the speaker playing; press Enter in the same moment
+WAIT 90 | speaker playing
+NOTE volume up | Turn the volume up a little; press Enter in the same moment
+WAIT 45 | speaker playing louder
+ACT 2 off speaker | Stop the speaker; press Enter in the same moment
+WAIT 45 | rest
+ACT 1 on charger ; C1 | Plug a phone (not full) into the charger; press Enter in the same moment
+WAIT 120 | phone charging
+ACT 1 off charger | Unplug the phone; press Enter in the same moment
+WAIT 60 | rest
+ACT 1 on charger ; C2 | Plug a phone (not full) into the charger; press Enter in the same moment
+WAIT 120 | phone charging
+ACT 1 off charger | Unplug the phone; press Enter in the same moment
+WAIT 60 | rest
+NOTE phase A end | Press Enter

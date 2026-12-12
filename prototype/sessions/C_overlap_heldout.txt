@@ -1,0 +1,68 @@
+# Session C - overlap pattern (charger on while mixer runs) + held-out sequence (about 33 min)
+# Plug map: 1 = phone charger, 2 = speaker, 3 = mixer.
+NOTE phase C start; overlap charger+mixer | Press Enter
+SAY | SETUP. Everything OFF. Charger in plug 1 (phone ready), mixer in plug 3 (jar a third full, lid on).
+ACT 1 on charger ; overlap trial 1 | TRIAL 1/6. Plug the phone into the charger; press Enter in the same moment
+WAIT 20 | charging alone
+ACT 3 on mixer ; overlap trial 1 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running with the charger on
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 30 | charging alone
+ACT 1 off charger | Unplug the phone; press Enter in the same moment
+WAIT 90 | rest, touch nothing
+ACT 1 on charger ; overlap trial 2 | TRIAL 2/6. Plug the phone into the charger; press Enter in the same moment
+WAIT 35 | charging alone
+ACT 3 on mixer ; overlap trial 2 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running with the charger on
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 20 | charging alone
+ACT 1 off charger | Unplug the phone; press Enter in the same moment
+WAIT 120 | rest, touch nothing
+ACT 1 on charger ; overlap trial 3 | TRIAL 3/6. Plug the phone into the charger; press Enter in the same moment
+WAIT 25 | charging alone
+ACT 3 on mixer ; overlap trial 3 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running with the charger on
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 40 | charging alone
+ACT 1 off charger | Unplug the phone; press Enter in the same moment
+WAIT 100 | rest, touch nothing
+ACT 1 on charger ; overlap trial 4 | TRIAL 4/6. Plug the phone into the charger; press Enter in the same moment
+WAIT 40 | charging alone
+ACT 3 on mixer ; overlap trial 4 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running with the charger on
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 25 | charging alone
+ACT 1 off charger | Unplug the phone; press Enter in the same moment
+WAIT 110 | rest, touch nothing
+ACT 1 on charger ; overlap trial 5 | TRIAL 5/6. Plug the phone into the charger; press Enter in the same moment
+WAIT 30 | charging alone
+ACT 3 on mixer ; overlap trial 5 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running with the charger on
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 35 | charging alone
+ACT 1 off charger | Unplug the phone; press Enter in the same moment
+WAIT 90 | rest, touch nothing
+ACT 1 on charger ; overlap trial 6 | TRIAL 6/6. Plug the phone into the charger; press Enter in the same moment
+WAIT 45 | charging alone
+ACT 3 on mixer ; overlap trial 6 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running with the charger on
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 30 | charging alone
+ACT 1 off charger | Unplug the phone; press Enter in the same moment
+NOTE held-out sequence start | HELD-OUT test sequence. Press Enter. Do exactly what the steps say.
+ACT 2 on speaker ; heldout | Speaker ON; press Enter in the same moment
+WAIT 40 | wait
+ACT 1 on charger ; heldout | Phone into charger; press Enter in the same moment
+WAIT 75 | wait
+ACT 3 on mixer ; heldout speed 1 | Mixer ON speed 1; press Enter in the same moment
+WAIT 50 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 25 | wait
+ACT 2 off speaker | Speaker OFF; press Enter in the same moment
+WAIT 90 | wait
+ACT 3 on mixer ; heldout speed 1 | Mixer ON speed 1; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 35 | wait
+ACT 1 off charger | Unplug the phone; press Enter in the same moment
+NOTE phase C end | Press Enter

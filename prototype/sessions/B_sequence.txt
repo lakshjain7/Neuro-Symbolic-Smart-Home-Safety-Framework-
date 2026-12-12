@@ -1,0 +1,68 @@
+# Session B - sequence pattern: speaker ON, then mixer ON after a varied delay (about 40 min)
+# Plug map: 1 = phone charger, 2 = speaker, 3 = mixer.
+NOTE phase B start; sequence speaker->mixer | Press Enter
+SAY | SETUP. Everything OFF. Speaker in plug 2, mixer in plug 3 (jar a third full, lid on), charger in plug 1 with no phone. Do not touch anything except as told.
+ACT 2 on speaker ; seq trial 1 | TRIAL 1/8. Start the speaker; press Enter in the same moment
+WAIT 70 | wait 70 s before the mixer (do nothing)
+ACT 3 on mixer ; seq trial 1 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 30 | speaker still on
+ACT 2 off speaker | Stop the speaker; press Enter in the same moment
+WAIT 100 | rest before trial 2, touch nothing
+ACT 2 on speaker ; seq trial 2 | TRIAL 2/8. Start the speaker; press Enter in the same moment
+WAIT 95 | wait 95 s before the mixer (do nothing)
+ACT 3 on mixer ; seq trial 2 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 30 | speaker still on
+ACT 2 off speaker | Stop the speaker; press Enter in the same moment
+WAIT 150 | rest before trial 3, touch nothing
+ACT 2 on speaker ; seq trial 3 | TRIAL 3/8. Start the speaker; press Enter in the same moment
+WAIT 55 | wait 55 s before the mixer (do nothing)
+ACT 3 on mixer ; seq trial 3 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 30 | speaker still on
+ACT 2 off speaker | Stop the speaker; press Enter in the same moment
+WAIT 90 | rest before trial 4, touch nothing
+ACT 2 on speaker ; seq trial 4 | TRIAL 4/8. Start the speaker; press Enter in the same moment
+WAIT 110 | wait 110 s before the mixer (do nothing)
+ACT 3 on mixer ; seq trial 4 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 30 | speaker still on
+ACT 2 off speaker | Stop the speaker; press Enter in the same moment
+WAIT 140 | rest before trial 5, touch nothing
+ACT 2 on speaker ; seq trial 5 | TRIAL 5/8. Start the speaker; press Enter in the same moment
+WAIT 80 | wait 80 s before the mixer (do nothing)
+ACT 3 on mixer ; seq trial 5 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 30 | speaker still on
+ACT 2 off speaker | Stop the speaker; press Enter in the same moment
+WAIT 120 | rest before trial 6, touch nothing
+ACT 2 on speaker ; seq trial 6 | TRIAL 6/8. Start the speaker; press Enter in the same moment
+WAIT 120 | wait 120 s before the mixer (do nothing)
+ACT 3 on mixer ; seq trial 6 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 30 | speaker still on
+ACT 2 off speaker | Stop the speaker; press Enter in the same moment
+WAIT 160 | rest before trial 7, touch nothing
+ACT 2 on speaker ; seq trial 7 | TRIAL 7/8. Start the speaker; press Enter in the same moment
+WAIT 65 | wait 65 s before the mixer (do nothing)
+ACT 3 on mixer ; seq trial 7 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 30 | speaker still on
+ACT 2 off speaker | Stop the speaker; press Enter in the same moment
+WAIT 110 | rest before trial 8, touch nothing
+ACT 2 on speaker ; seq trial 8 | TRIAL 8/8. Start the speaker; press Enter in the same moment
+WAIT 100 | wait 100 s before the mixer (do nothing)
+ACT 3 on mixer ; seq trial 8 speed 1 | Mixer ON at speed 1; press Enter in the same moment
+WAIT 60 | mixer running
+ACT 3 off mixer | Mixer OFF; press Enter in the same moment
+WAIT 30 | speaker still on
+ACT 2 off speaker | Stop the speaker; press Enter in the same moment
+NOTE phase B end | Press Enter
