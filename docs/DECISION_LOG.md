@@ -52,6 +52,9 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - F10 [real] Synthetic check, repeating protocol with 12 trials, 20 seeds: jitter null recovers a planted delay 100% with 5% false positives; rotate null recovers 85%.
 - F11 [composed] Relation recovery vs recording length (planted charger->speaker 120 s +/- 15 s, p 0.8): 6 h 0%, 12 h 42%, 24 h 92%, 48 h 100%. Null runs: 0 false sequence edges in 48.
 - F12 [injected] Detector bank on injected faults (earlier work): stats+physics recall 0.67, precision 0.97, F1 0.78; voltage faults about 100%, drift and noise on power/current alone about 0%.
+- F14 [composed] Time-context model (nsg/context.py), 3 simulated zones, anomaly = light+fan at night, 14 test days x 10 seeds. Threshold-free AUC, step schedule (switch exactly at 07/22): global 0.52-0.56, hard day/night bins 0.97-0.98, kernel(bw 0.5-1 h) 0.95-0.98, oracle with true probabilities 0.99. So context is essential (global is chance) but the kernel does NOT beat hard bins when the schedule really is a step at the bin edge.
+- F15 [composed] Smooth (logistic) schedule with edges not at the hard-bin cut: deep night (00-04) AUC kernel 0.95-0.96 vs hard bins 0.80-0.82 vs global 0.39. Interpolation pays off only when boundaries are gradual or unknown. The 22:00-23:30 test row is not a valid anomaly test (light is truly on about half the time there); the kernel's 0.55 is the correct answer and the hard bins' 0.80 came from wrongly calling it night.
+- F16 [composed] Leave-one-day-out bandwidth choice on 28 days: log-lik best at 1 h (-1.578), -1.583 at 0.5 h, -1.586 at 2 h, worse beyond. Fixed-quantile (0.999) alarms are poor: at 28 days kernel(0.5) detects 41% with 1.2 false alarms/day, because the injected combination is only about 1.4% likely at night (light 2% x fan 70%); rank-based AUC is the fair comparison, an operating threshold still has to be chosen. Few training days hurt: with 3 days, 26 false alarms/day.
 - F13 [real] The speaker `on` logged at 15:11:35 in the held-out block is not a true switch event: the speaker had been left on (user note at 15:11:30).
 
 ## 4. Mistakes (so they are not repeated)
@@ -66,7 +69,7 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 
 ## 5. Open items
 
-- Time-context (hour-of-day) model and device-class stand-ins: not built.
+- Time-context model built and tested on simulated data only (F14-F16); next: real-event demo via zone_states, operating-threshold choice, device-class stand-in test on real events (charger/speaker -> smps_small, mixer -> motor).
 - Baselines (Isolation Forest, linear predictor) and graph ablation (none / fully connected / learned, with the supply-sag edge): not built.
 - Cause attribution table beyond the first-cause field: partial.
 - README still has unsupported claims (92%, 94.3%, 88.7%, A3TGCN2, "6 anomaly classes"); `docs/RESEARCH_PLAN.md` still describes the older design; draft `prototype/configs/default_registry.yaml`, `registry.py`, `scenario.py` assume 1 s sampling.
