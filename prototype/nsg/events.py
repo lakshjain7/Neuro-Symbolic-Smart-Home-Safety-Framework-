@@ -185,3 +185,107 @@ def concat_events(frames) -> pd.DataFrame:
     if not parts:
         return _empty()
     return pd.concat(parts, ignore_index=True).sort_values("time").reset_index(drop=True)
+
+
+# --------------------------------------------------------------------------- level shifts
+def detect_level_shifts(
+    df: pd.DataFrame,
+    node: str,
+    m: int = 3,
+    k: float = 3.0,
+    min_w: float = 2.0,
+    rel: float = 0.15,
+    max_gap_s: float = 60.0,
+) -> pd.DataFrame:
+    """Small persistent changes in power, found by comparing window means.
+
+    For the boundary before sample i,  D_i = mean(P[i:i+m]) - mean(P[i-m:i]).
+    Averaging m samples on each side shrinks the noise of the comparison by sqrt(m)
+    compared with a single-sample difference, so a step that sits at about 2 sigma for
+    the single difference can clear 3-4 sigma. A boundary is an event when |D_i| exceeds
+    max(k * sigma_D, min_w) and is at least ``rel`` of the level, and only the strongest
+    boundary of a run of neighbouring candidates is kept. Windows that cross a data gap
+    longer than ``max_gap_s`` are skipped.
+    """
+    d = df.dropna(subset=["active_power"])
+    n = len(d)
+    if n < 2 * m + 2:
+        return _empty()
+    t = d.index
+    p = d["active_power"].to_numpy(float)
+    dt = np.asarray((t[1:] - t[:-1]).total_seconds(), dtype=float)
+    D = np.full(n, np.nan)
+    for i in range(m, n - m + 1):
+        if dt[i - m:i + m - 1].max() > max_gap_s:
+            continue
+        D[i] = p[i:i + m].mean() - p[i - m:i].mean()
+    ok = np.isfinite(D)
+    if ok.sum() < 5:
+        return _empty()
+    sig = robust_sigma(D[ok])
+    thr = max(k * sig, min_w)
+    lvl = np.array([max(abs(p[max(i - m, 0):i].mean()) if i > 0 else 0.0,
+                        abs(p[i:i + m].mean())) if ok[i] else 0.0 for i in range(n)])
+    cand = ok & (np.abs(D) > thr) & (np.abs(D) >= rel * lvl)
+    rows: List[dict] = []
+    i = 0
+    while i < n:
+        if not cand[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < n and cand[j + 1] and np.sign(D[j + 1]) == np.sign(D[i]):
+            j += 1
+        b = i + int(np.argmax(np.abs(D[i:j + 1])))
+        pre, post = p[b - m:b].mean(), p[b:b + m].mean()
+        rows.append({"time": t[b], "node": node, "kind": "shift",
+                     "direction": "on" if D[b] > 0 else "off", "dP": float(D[b]), "dS": np.nan,
+                     "pf_est": np.nan, "pre_P": float(pre), "post_P": float(post),
+                     "n_samples": int(m), "gap_s": np.nan})
+        i = j + 1
+    if not rows:
+        return _empty()
+    return pd.DataFrame(rows, columns=EVENT_COLUMNS)
+
+
+def detect_all(df: pd.DataFrame, node: str, exclude_s: float = 60.0, **kw) -> pd.DataFrame:
+    """Step events plus the small level shifts that no step event already explains."""
+    steps = detect_events(df, node)
+    shifts = detect_level_shifts(df, node, **kw)
+    if len(shifts) and len(steps):
+        st = steps[steps["kind"] == "step"]["time"]
+        keep = [not ((st - r).abs() <= pd.Timedelta(seconds=exclude_s)).any() for r in shifts["time"]]
+        shifts = shifts[keep]
+    if len(shifts):
+        shifts = shifts.assign(kind="step")
+    return concat_events([steps, shifts])
+
+
+# --------------------------------------------------------------------------- burst merging
+def merge_bursts(ev: pd.DataFrame, max_off_s: float = 45.0, size_ratio: float = 2.0) -> pd.DataFrame:
+    """Merge an appliance that runs in bursts into one run.
+
+    An 'off' followed by an 'on' of similar size on the same node within ``max_off_s``
+    is a pause inside one run, not two runs. Both events are dropped, so the burst
+    sequence on-off-on-off becomes on ... off. ``max_off_s`` is two sampling intervals:
+    a pause shorter than that can show up as at most one low sample.
+    """
+    if not len(ev):
+        return ev
+    out = ev.copy()
+    drop = set()
+    for node, g in out[out["kind"] == "step"].groupby("node"):
+        g = g.sort_values("time")
+        idx = list(g.index)
+        for a, b in zip(idx[:-1], idx[1:]):
+            if a in drop or b in drop:
+                continue
+            ea, eb = out.loc[a], out.loc[b]
+            if ea["direction"] != "off" or eb["direction"] != "on":
+                continue
+            if (eb["time"] - ea["time"]).total_seconds() > max_off_s:
+                continue
+            r = abs(eb["dP"]) / max(abs(ea["dP"]), 1e-9)
+            if 1.0 / size_ratio <= r <= size_ratio:
+                drop.update((a, b))
+    return out.drop(index=list(drop)).reset_index(drop=True)

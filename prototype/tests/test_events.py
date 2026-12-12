@@ -110,3 +110,53 @@ def test_power_only_glitch_stays_a_spike():
     rows = [(240.5, 0.5, 60.0)] * 4 + [(240.5, 0.5, 400.0)] + [(240.5, 0.5, 60.0)] * 4
     ev = events.detect_events(_chan(rows), "n")
     assert list(ev["kind"]) == ["spike"]
+
+
+def _noisy_steady(n, level, sigma, seed):
+    r = np.random.default_rng(seed)
+    return [(240.0, 0.05, float(level + r.normal(0, sigma))) for _ in range(n)]
+
+
+def test_level_shift_finds_a_step_that_single_difference_misses():
+    # step of +3.5 W on 10 W with sample noise 0.84 W: about 2.9 sigma for one difference,
+    # about 5 sigma for 3-sample window means
+    hits_shift, hits_step = 0, 0
+    for seed in range(30):
+        rows = _noisy_steady(40, 10.0, 0.84, seed) + _noisy_steady(40, 13.5, 0.84, seed + 100)
+        ch = _chan(rows)
+        s = events.detect_level_shifts(ch, "n", k=3.0)
+        near = s[(s["direction"] == "on")]
+        hits_shift += int(len(near) >= 1 and abs((near["time"].iloc[0] - ch.index[40]).total_seconds()) <= 40)
+        e = events.detect_events(ch, "n")
+        hits_step += int(len(e[e["kind"] == "step"]) >= 1)
+    assert hits_shift >= 24 and hits_shift > hits_step
+
+
+def test_level_shift_is_quiet_on_pure_noise():
+    total = 0
+    for seed in range(20):
+        total += len(events.detect_level_shifts(_chan(_noisy_steady(60, 10.0, 0.84, seed)), "n", k=3.0))
+    assert total <= 6  # at most a few false alarms in 1200 samples
+
+
+def test_level_shift_skips_windows_that_cross_a_data_gap():
+    rows = _noisy_steady(8, 10.0, 0.3, 1) + _noisy_steady(8, 14.0, 0.3, 2)
+    offsets = [20 * i for i in range(8)] + [160 + 400 + 20 * i for i in range(8)]  # 400 s outage in the middle
+    assert len(events.detect_level_shifts(_chan(rows, offsets=offsets), "n", k=3.0)) == 0
+
+
+def test_merge_bursts_joins_a_pause_but_keeps_separate_runs():
+    def ev(times, dirs, dps):
+        t0 = pd.Timestamp("2026-12-12 14:00:00", tz="Asia/Kolkata")
+        return pd.DataFrame({"time": [t0 + pd.Timedelta(seconds=s) for s in times], "node": "m", "kind": "step",
+                             "direction": dirs, "dP": dps})
+    # one run with a 20 s pause: on, off, on, off  ->  on ... off
+    one = ev([0, 30, 50, 90], ["on", "off", "on", "off"], [225, -225, 225, -225])
+    out = events.merge_bursts(one, max_off_s=45)
+    assert list(out["direction"]) == ["on", "off"] and out["time"].iloc[1] == one["time"].iloc[3]
+    # two runs separated by 100 s stay separate
+    two = ev([0, 60, 160, 220], ["on", "off", "on", "off"], [225, -225, 225, -225])
+    assert len(events.merge_bursts(two, max_off_s=45)) == 4
+    # a pause followed by a very different size is not merged
+    odd = ev([0, 30, 50, 90], ["on", "off", "on", "off"], [225, -225, 20, -20])
+    assert len(events.merge_bursts(odd, max_off_s=45)) == 4

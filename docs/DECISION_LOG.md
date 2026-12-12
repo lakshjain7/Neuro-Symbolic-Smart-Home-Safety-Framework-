@@ -1,0 +1,74 @@
+# Decision log: decisions, findings, mistakes
+
+Source of truth for this project's working state. Read it first after any context loss.
+Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
+**[real+log]** = real signal with event times taken from the operator log,
+**[composed]** = semi-synthetic (real device templates, planted relations), **[injected]** = real recording with injected faults.
+
+## 0. Standing rules from the user (do not forget)
+
+- **Do not push to GitHub without an explicit "push" for that change.** The repo must stay clean with project files. Pushed so far with approval: cc8951e (guided runner + session scripts, pushed before the rule was given), 93e5941 (extractor pulse fix), a0e1a57 (jitter null).
+- Explain every new idea **from first principles**: the concept, why the rule applies, the intuition, and the alternatives that were considered and rejected.
+- Mathematics in **LaTeX**, display equations as single rendered blocks, subscripts and superscripts aligned. Worked numeric example next to each formula.
+- Report outcomes faithfully, including failures. The user has said they will decide poster wording later. Position held: results are tagged by data source; poster text will not present [composed] or [injected] results as measured.
+- Commit only when `pytest` exits 0. Commit message ends with the two attribution lines (Co-Authored-By, Claude-Session).
+- Use `gh api` only for GitHub (GraphQL and the GitHub MCP are unavailable). Never put the user's email or personal details in external requests.
+- Cloud shell cannot reach ThingSpeak. Data comes from the `laksh_iot` MCP tools, or from CSVs the user puts in Google Drive (`download_file_content` saves them to disk under `tool-results/`; copy into a fresh directory, run Python with `-I`).
+
+## 1. Project facts
+
+- Rig: one 3-socket board, one circuit, C16 MCB, one main switch, no per-plug switches. Three PZEM-004T meters -> ESP32 -> ThingSpeak channels 3569797 / 3569798 / 3569800 (pzem1/2/3), timezone Asia/Kolkata. ThingSpeak CSV export is in UTC (`+00:00`). Fields: field1 V, field2 I, field3 P, field4 S, field5 Q, field6 pf, field7 f, field8 energy (Wh, integer).
+- Plug map in session data of 2026-12-12: **1 = phone charger, 2 = speaker, 3 = mixer**.
+- Poster: CBIT 8th Research Day, 2026-12-15/16. User wants everything by Monday 2026-12-14.
+- Sampling: median 20 s, irregular 17-37 s. Meter quirks: current reads 0 below about 0.02 A, 0.4-0.6 W offset at 0 A, V resolution 0.1 V. Shared supply: starting the mixer lowers V on all meters by about 1-1.5 V (about 1.1 ohm).
+- Device signatures [real]: mixer speed 1 about 226 W, pf 0.76; speed 2 about 415 W, pf 0.94; start-up surge up to 305 W. Charger 5-12 W, pf 0.55-0.60, tapering. Speaker about 10.2 W idle, 13-15 W while playing, music dynamics.
+- Mixer is operated in bursts (user: about 10-15 s on, 5-12 s off). Duty from energy counter: d = 0.52 (median).
+
+## 2. Decisions (with alternatives)
+
+| # | Decision | Why | Rejected alternatives |
+|---|---|---|---|
+| D1 | Drop the AMPds-trained model; physics + statistics detectors, learned relation graph | AMPds does not transfer; 3 nodes and a few hundred events overfit any deep net | GCN+GRU as the main model (kept only as an ablation) |
+| D2 | Events from steps in P and S=V*I, floor-aware thresholds, relative filter 20% | current field reads 0 below 0.02 A; phone-charge wobble | thresholds on P alone; reactive power (reads 0 when I reads 0) |
+| D3 | Relation null = circular shift, best band re-selected inside every shuffle, BH per family | selecting the band after seeing data would inflate significance | fixed single window; no multiplicity correction |
+| D4 | **Jitter null** (move each event by U(-J,J), J=150 s) as an option for scripted/periodic recordings | rotate-null floor p about band/period (about 0.2) when the protocol repeats every about 310 s | stay with rotate only; block bootstrap |
+| D5 | **Coherent pulse rule** in the extractor: real if dP,dS same sign and 0.15 <= dP/dS <= 1.05 | 60 s run = 2-3 samples; old "up then straight back" rule discarded real runs | drop all short pulses; lower the threshold only |
+| D6 | **Level-shift detector** (window means, m=3, threshold max(k sigma_D, 2 W)) | single-difference z=2.3 for the speaker; window means z about 3.9 | CUSUM, Welch t, PELT change-point (heavier, more parameters, no gain at 3 samples) |
+| D7 | **Burst merging**: off then on of similar size within 45 s (= 2 sampling intervals) is one run | pauses of 5-12 s show as at most one low sample | HMM duty model (too heavy); ignore (leaves false events) |
+| D8 | Operator logging by guided runner (`nsg.guided`), Enter = timestamp | pasted lines would all get one timestamp | free typing in `actionlog` |
+| D9 | Context/time-of-day model and device-class stand-ins: build and test first, decide poster wording later (user's call) | user wants to know if it works | none yet |
+
+## 3. Findings
+
+- F1 [real] Event extraction vs log, 2026-12-12 13:10-15:20, 78 logged actions: old extractor 49/78 (63%); with D5 63/78 (81%); charger 17/18, mixer 33/38 (87%), speaker 13/22.
+- F2 [real] Mixer events after D7: 34/38 logged found with 35 detected (was 43 detected). Unlogged "extra" events were the mixer's own bursts.
+- F3 [real] Speaker step is +2.7 W mean on 10.2 W idle; sample-to-sample sigma_dP = 1.19 W, so single-step z = 2.3 (detector needs 5 sigma and 2 W). Window means: z about 3.9. Real music dynamics make speaker power drop back to about 10.5 W inside a run, so speaker "on/off" is not a clean binary state.
+- F4 [real] Aliasing from bursts: P(no high sample in a run) = (1-d)^n = 0.11, observed 2/19 = 0.105. The three "energy up, power zero" windows (13:45, 13:50, 14:51) are explained by it. Earlier label "undetermined data-path fault" is retracted.
+- F5 [real+log] speaker:on -> mixer:on (session B, 8 trials, true delays 65-123 s, mean 91 s). Rotate null p = 0.25 (q 0.41). Jitter null p = 0.042 (J=150) / 0.018 (J=200); delay estimate 115 s.
+- F6 [real] **Signal-only** (no log), speaker:on -> mixer:on: not recovered (hits 2-3 of 8-12) because speaker events are unreliable (F3).
+- F7 [real] **Signal-only** charger:on -> mixer:on with mixer bursts merged: overlap trials, 6/6 hits, delay 36.5 s (planted delays 22-54 s, median 41 s), p <= 0.0005, q = 0.004. Whole recording: 6/10 hits, p = 0.003, q = 0.006. Overlap (parallel) charger/mixer: ratio 1.78, p = 0.03 over the overlap trials; 1.20, p = 0.08 over the whole recording (not significant).
+- F8 [real] Edges like mixer:off -> charger:on (about 148 s) and mixer:on -> charger:on (about 196 s) are **protocol artifacts** of the scripted rests, not relations.
+- F9 [real] Natural fault in the data: the first pzem1 sample of 2026-12-10 09:42:17 reads 74,066,472 W (corrupted value, probably from an ESP32 restart). Board was offline Dec 8 19:26 -> Dec 10 09:44 (cause unknown). Common gap Dec 10 10:43:41-10:44:58 = operator power cut (only `main_on` was logged).
+- F10 [real] Synthetic check, repeating protocol with 12 trials, 20 seeds: jitter null recovers a planted delay 100% with 5% false positives; rotate null recovers 85%.
+- F11 [composed] Relation recovery vs recording length (planted charger->speaker 120 s +/- 15 s, p 0.8): 6 h 0%, 12 h 42%, 24 h 92%, 48 h 100%. Null runs: 0 false sequence edges in 48.
+- F12 [injected] Detector bank on injected faults (earlier work): stats+physics recall 0.67, precision 0.97, F1 0.78; voltage faults about 100%, drift and noise on power/current alone about 0%.
+- F13 [real] The speaker `on` logged at 15:11:35 in the held-out block is not a true switch event: the speaker had been left on (user note at 15:11:30).
+
+## 4. Mistakes (so they are not repeated)
+
+- M1 Wrote `python3` for a Windows machine; the user's `python` is the one with pandas.
+- M2 Pushed session scripts to GitHub before the user said to keep the repo clean. Not repeated.
+- M3 Said mixer recall went "from 42% to 87%"; correct figures are 19/38 (50%) to 33/38 (87%).
+- M4 Labelled mixer speeds from the first mixer runs wrongly (said about 205 W was the 2nd knob position). From the logged runs: speed 1 about 226 W, speed 2 about 415 W.
+- M5 Called three runs "undetermined data-path fault"; they were burst aliasing (F4).
+- M6 Test written with only 24 samples per series: robust sigma from MAD was inflated by the step itself. Fixed by using 80 samples. Lesson: robust sigma needs about 50 or more samples.
+- M7 Earlier in the project: misread 3 meters as 9; blamed a shared gap on the data path when the user had cut the main; first voltage vote blamed healthy meters (fixed by using the median of all three).
+
+## 5. Open items
+
+- Time-context (hour-of-day) model and device-class stand-ins: not built.
+- Baselines (Isolation Forest, linear predictor) and graph ablation (none / fully connected / learned, with the supply-sag edge): not built.
+- Cause attribution table beyond the first-cause field: partial.
+- README still has unsupported claims (92%, 94.3%, 88.7%, A3TGCN2, "6 anomaly classes"); `docs/RESEARCH_PLAN.md` still describes the older design; draft `prototype/configs/default_registry.yaml`, `registry.py`, `scenario.py` assume 1 s sampling.
+- Session D (main-switch cuts, extension-box zone test) not yet run.
+- User questions pending: does the mixer cut out on its own (thermal protection) or is it only the user's bursts; is the speaker always powered when plugged.
