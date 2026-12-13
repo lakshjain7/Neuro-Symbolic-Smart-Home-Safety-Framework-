@@ -1,0 +1,60 @@
+============================================================================== 
+A. REAL session (your board, 13:10-15:20 IST): events -> relations, signals only
+==============================================================================
+events found per plug and direction:
+direction  off  on
+node              
+charger      8  10
+speaker     14  16
+mixer       17  18
+
+SEQUENCE candidates (A then B within 300 s), jitter null, n_perm=2000; lowest p first:
+        src         dst  n_src  hits  prob  chance  lift  delay_s     p     q
+   mixer:on charger:off     18     6 0.275   0.080 4.167     97.0 0.000 0.006
+  mixer:off  charger:on     17     6 0.257   0.129 2.727    148.0 0.000 0.006
+   mixer:on  charger:on     18     6 0.278   0.077 4.348    196.5 0.001 0.008
+   mixer:on speaker:off     18     5 0.198   0.100 2.778     58.0 0.002 0.012
+ charger:on    mixer:on     10     6 0.625   0.199 3.518     36.5 0.003 0.017
+  mixer:off charger:off     17     5 0.250   0.059 4.975     39.0 0.009 0.036
+charger:off    mixer:on      8     4 0.689   0.196 3.834    163.0 0.035 0.122
+charger:off   mixer:off      8     6 0.407   0.156 3.200    207.5 0.058 0.174
+
+kept as relations (q < 0.05, lift >= 1.5, hits >= 4):
+       src         dst  n_src  hits  delay_s     p     q
+  mixer:on charger:off     18     6     97.0 0.000 0.006
+ mixer:off  charger:on     17     6    148.0 0.000 0.006
+  mixer:on  charger:on     18     6    196.5 0.001 0.008
+  mixer:on speaker:off     18     5     58.0 0.002 0.012
+charger:on    mixer:on     10     6     36.5 0.003 0.017
+ mixer:off charger:off     17     5     39.0 0.009 0.036
+
+============================================================================== 
+B. COMPOSED 24 h recording with a PLANTED relation: does it find the planted one?
+==============================================================================
+ seed  found_edges  planted_found  delay_s     p      q  false_edges
+    0            1           True 123.5355 0.002 0.0479            0
+    1            1           True 115.9977 0.002 0.0479            0
+    2            2           True 111.2865 0.002 0.0240            1
+    3            1           True 112.7229 0.002 0.0479            0
+    4            1           True 121.4951 0.002 0.0479            0
+planted relation found in 5/5 recordings; mean delay 117 s (true 120); false sequence edges: 1
+
+============================================================================== 
+C. TIME CONTEXT (simulated household): learned P(combination | hour) and flagged anomalies
+==============================================================================
+combination  P at 03:00  P at 14:00  surprise 03:00  surprise 14:00
+       none       0.276       0.044           1.289           3.115
+      light       0.010       0.088           4.563           2.425
+        fan       0.527       0.170           0.641           1.773
+  light+fan       0.011       0.476           4.542           0.743
+    charger       0.055       0.013           2.900           4.351
+  light+chg       0.005       0.037           5.302           3.285
+    fan+chg       0.113       0.039           2.182           3.253
+       all3       0.004       0.133           5.647           2.020
+
+anomaly = light+fan injected for 30 min between 01:00 and 05:00 (6 windows per 14 test days); 10 seeds; threshold = 99th percentile of training surprise
+alarm needs min_run consecutive samples above threshold:
+min_run  detected  flagged samples/day outside windows
+      3      0.90       4.0
+      4      0.88       3.2
+      6      0.86       1.9

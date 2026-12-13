@@ -58,11 +58,11 @@ add(c, [B("Problem. "), N("An odd reading on one power strip can mean three diff
 add(c, [B("Approach. "), N("Physics and statistical detectors, a relation graph learned from switch events, and a time-of-day context model (surprise = −ln P(state | hour)).")], 25)
 add(c, [B("Result. "), N("On a labelled 2-hour session (3 PZEM-004T meters, 78 logged actions), 81% of actions were recovered (95% interval 71–88%); a charger→mixer relation was recovered from signals alone (delay 36.5 s, q = 0.004). At equal false-alarm rate the rule-based detector bank matches a linear predictor and Isolation Forest in recall (0.70, 0.69, 0.67) but names the likely cause and needs no training. Graph and time-context results are simulation studies and are labelled as such.")], 25)
 
-# ---- Introduction
+# ---- Introduction (text + pipeline figure)
 c = T.cell(1, 0)
-add(c, [B("Why a power strip is hard. "), N("One breaker, no per-plug switch: all three plugs share one supply, so a load on plug 3 also moves the voltage seen on plugs 1 and 2. A threshold on one meter cannot tell a new load from a faulty meter.")], 25)
-add(c, [B("Neuro-symbolic idea. "), N("Symbolic part: physics rules that must hold (P ≤ V·I, same supply voltage on all meters). Learned part: which plug tends to switch after which, and what combinations are normal at each hour.")], 25)
-add(c, [B("What is new here. "), N("(1) Event extraction that keeps short motor bursts real. (2) Relations tested against jittered nulls with multiple-testing control. (3) Hour-aware surprise with neighbouring hours sharing counts. (4) Every result tagged by data source.")], 25)
+add(c, [B("Why a power strip is hard. "), N("One breaker, no per-plug switch: all plugs share one supply, so a load on plug 3 also moves the voltage seen on plugs 1 and 2. A threshold on one meter cannot tell a new load from a faulty meter.")], 21, after=3)
+add(c, [B("Neuro-symbolic idea. "), N("Symbolic: physics rules that must hold (P ≤ V·I, same supply voltage on all meters). Learned: which plug tends to switch after which, and which combinations are normal at each hour.")], 21, after=3)
+pic("fig1_pipeline.png", XL, Y[1] + 3.5, PIC_W)
 
 # ---- Data acquisition  (rows 2-3 merged at left)
 c = T.cell(2, 0)
@@ -70,58 +70,74 @@ add(c, [N("3 PZEM-004T → ESP32 → ThingSpeak, one reading per ~20 s (V, I, P,
 da_y = Y[2] + 1.75
 pic("fig2_mixer_trace.png", XL, da_y, 8.9)
 cap = s.shapes.add_textbox(Inches(XL), Inches(da_y + 3.15), Inches(9.4), Inches(0.5)); cap.text_frame.word_wrap = True
-runs(cap.text_frame.paragraphs[0], [(  "Fig. 1 [real] Mixer power with logged ON/OFF. Log and data align to 5–15 s.", False, True)], 18)
+runs(cap.text_frame.paragraphs[0], [("Fig. 1 [real] Mixer power with logged ON/OFF. Log and data align to 5–15 s.", False, True)], 18)
 
-# ---- Methodology (rows 4-5 merged at left)
+# ---- Methodology: the three algorithms
 c = T.cell(4, 0)
-add(c, [N("")], 6, after=0)
-me_y = Y[4] + 0.65
-pic("fig1_pipeline.png", XL, me_y, PIC_W)
-y = me_y + 2.55
-box = s.shapes.add_textbox(Inches(XL), Inches(y), Inches(9.4), Inches(3.3)); tfm = box.text_frame; tfm.word_wrap = True
+box = s.shapes.add_textbox(Inches(XL - 0.1), Inches(Y[4] + 0.6), Inches(9.6), Inches(6.0)); tfm = box.text_frame; tfm.word_wrap = True
+ALG = [
+ ("Algorithm 1  Events (per meter)", [
+  "D_i = mean(P[i:i+3]) - mean(P[i-3:i])",
+  "step if |D_i| > max(3 sigma_D, 2 W); skip gaps > 60 s",
+  "short up-and-back pulse = ON+OFF pair if dP, dS",
+  "   have the same sign and 0.15 <= dP/dS <= 1.05",
+  "merge OFF then ON of similar size within 45 s"]),
+ ("Algorithm 2  Relations (every pair A:dir -> B:dir)", [
+  "hits = #{A events with a B in (15 s, 300 s]}",
+  "null: move every B by U(-150,150) s, repeat 2000x",
+  "p = (1 + #{null >= hits}) / 2001;  BH-correct -> q",
+  "keep if q < 0.05, lift >= 1.5, hits >= 4"]),
+ ("Algorithm 3  Time context", [
+  "N[b,c] = time in half-hour b with zones-on set c",
+  "P(c|h) = (sum_b K(h,b) N[b,c] + a) / (sum_b K(h,b) N[b] + a|C|)",
+  "K = circular Gaussian (1 h); a = 0.5 (Laplace)",
+  "S = -ln P(c|h); alarm if S > q99(train) for k samples"]),
+]
 first = True
-for parts in (
-    [B("Detectors: "), N("range, Hampel outlier with V/I/P agreement, stuck voltage, P ≤ V·I, cross-meter voltage vote.")],
-    [B("Events: "), N("steps and 3-sample window-mean shifts; a short up-and-back pulse counts as a real on/off pair if ΔP and ΔS agree.")],
-    [B("Relations: "), N("“A then B after ≈ d s” vs. a null that moves B by ±150 s; Benjamini–Hochberg q-values.")],
-    [B("Context: "), N("S = −ln P(c | h),  P(c | h) = (Σ_b K(h,b) N[b,c] + α) / (Σ_b K(h,b) N[b] + α|C|).  K: circular Gaussian over hour, so neighbouring hours share counts; α: Laplace smoothing.")],
-):
+for title, lines in ALG:
     par = tfm.paragraphs[0] if first else tfm.add_paragraph(); first = False
-    par.space_after = Pt(4); runs(par, parts, 20)
+    par.space_before = Pt(8); runs(par, [(title, True, False)], 21)
+    for ln in lines:
+        par = tfm.add_paragraph(); par.space_after = Pt(0)
+        r = par.add_run(); r.text = ln; r.font.size = Pt(16); r.font.name = "Courier New"
 
 # ---- Results (rows 0-2 merged at right)
 c = T.cell(0, 1)
-add(c, [N("")], 4, after=0)
-ry = Y[0] + 0.7
-pic("fig3_event_detection.png", XR, ry, 8.6)
-box = s.shapes.add_textbox(Inches(XR), Inches(ry + 3.2), Inches(9.4), Inches(2.6)); tfm = box.text_frame; tfm.word_wrap = True
-first = True
-for parts, sz in (
-    ([I("Fig. 2 [real, with log] Logged actions found, 95% Wilson interval.")], 18),
-    ([B("Relations [real]. "), N("Charger→mixer recovered from signals alone: 6/6 overlap trials, delay 36.5 s, p ≤ 0.0005, q = 0.004. Speaker→mixer not recovered from signals (speaker step 2.7 W vs noise 1.2 W); with the log p = 0.042.")], 21),
-    ([B("Burst aliasing [real]. "), N("Mixer ran in short bursts (duty 0.52). P(no high sample in a 3-sample run) = (1−0.52)³ = 0.11; observed 2/19 = 0.105. “Energy rose, power read zero” is this effect, not a fault.")], 21),
-):
-    par = tfm.paragraphs[0] if first else tfm.add_paragraph(); first = False
-    par.space_after = Pt(4); runs(par, parts, sz)
+ry = Y[0] + 0.65
+def txt(y, h, parts_list, sz):
+    bx = s.shapes.add_textbox(Inches(XR), Inches(y), Inches(9.4), Inches(h)); f_ = bx.text_frame; f_.word_wrap = True
+    for k, parts in enumerate(parts_list):
+        par = f_.paragraphs[0] if k == 0 else f_.add_paragraph(); par.space_after = Pt(3); runs(par, parts, sz)
+def table(rows, widths, y, size):
+    gt = s.shapes.add_table(len(rows), len(widths), Inches(XR), Inches(y), Inches(sum(widths)), Inches(0.4 * len(rows))).table
+    for ri, row in enumerate(rows):
+        gt.rows[ri].height = Inches(0.4)
+        for ci, v in enumerate(row):
+            cell = gt.cell(ri, ci); cell.text_frame.text = ""; cell.margin_top = cell.margin_bottom = Inches(0.03)
+            runs(cell.text_frame.paragraphs[0], [(v, ri == 0, False)], size)
+            cell.text_frame.paragraphs[0].alignment = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
+    for ci, w_ in enumerate(widths): gt.columns[ci].width = Inches(w_)
 
-# baseline table
-ty = ry + 6.05
-rows = [("Method", "Recall", "F1", "Trains?", "Names cause?"), ("Detector bank", "0.70", "0.35", "No", "Yes"), ("Linear predictor", "0.69", "0.38", "Yes", "No"), ("Isolation Forest", "0.67", "0.27", "Yes", "No")]
-gt = s.shapes.add_table(4, 5, Inches(XR), Inches(ty), Inches(9.4), Inches(1.6)).table
-for ri, row in enumerate(rows):
-    for ci, v in enumerate(row):
-        cell = gt.cell(ri, ci); cell.text_frame.text = ""; runs(cell.text_frame.paragraphs[0], [(v, ri == 0, False)], 19)
-        cell.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER if ci else PP_ALIGN.LEFT
-gt.columns[0].width = Inches(2.6)
-for ci in range(1, 5): gt.columns[ci].width = Inches(1.7)
-box = s.shapes.add_textbox(Inches(XR), Inches(ty + 2.3), Inches(9.4), Inches(0.9)); box.text_frame.word_wrap = True
-runs(box.text_frame.paragraphs[0], [("Table 1 [injected faults on real recording] Same clean-data alarm rate (≈ 22/h). Equal recall: no accuracy claim. Isolation Forest cannot score a value beyond its training range above the training maximum.", False, True)], 18)
-
-# context figure
-cy = ty + 3.35
-pic("fig4_context.png", XR, cy, 9.0)
-box = s.shapes.add_textbox(Inches(XR), Inches(cy + 3.5), Inches(9.4), Inches(1.6)); box.text_frame.word_wrap = True
-runs(box.text_frame.paragraphs[0], [("Fig. 3 [simulated household] Light + fan is routine at 14:00 (47% of samples) and rare at 03:00 (1.2%): surprise 0.74 vs 4.54 nats. Detection AUC: ignoring the hour 0.52–0.56; hour-aware 0.95–0.98. Learned graph: broken-relation recall 1.0 at 0.02 false alarms/h (unfiltered dense graph: 5.9/h).", False, True)], 18)
+pic("fig3_event_detection.png", XR + 1.2, ry, 7.0)
+txt(ry + 2.5, 0.4, [[I("Fig. 2 [real, with log] Logged actions found by Algorithm 1, 95% Wilson interval.")]], 17)
+y = ry + 2.95
+txt(y, 0.5, [[B("Patterns found by Algorithm 2 on the real session (signals only, no log) [real]")]], 20)
+table([("Relation (A → B)", "hits", "delay", "q", "origin"),
+       ("charger on → mixer on", "6/10", "36.5 s", "0.017", "intended (session C)"),
+       ("mixer on → charger off", "6/18", "97 s", "0.006", "script rest time"),
+       ("mixer off → charger on", "6/17", "148 s", "0.006", "script rest time"),
+       ("mixer on → charger on", "6/18", "196 s", "0.008", "script rest time"),
+       ("mixer on → speaker off", "5/18", "58 s", "0.012", "script rest time"),
+       ("mixer off → charger off", "5/17", "39 s", "0.036", "script wait 30 s")], [3.0, 1.0, 1.1, 1.0, 3.3], y + 0.5, 16)
+txt(y + 3.4, 1.6, [[N("5 of 6 are fingerprints of our scripted rests: the algorithm finds structure, not intent. Speaker→mixer (intended, session B) is not recovered from signals.")],
+                   [B("Planted-answer test [composed, 24 h × 5 seeds]: "), N("charger→speaker 120 s ± 15 s found in 5/5, mean delay 117 s, 1 false edge in 5.")]], 18)
+y = y + 4.85
+txt(y, 0.5, [[B("Fault detection vs baselines [injected faults on real recording]")]], 20)
+table([("Method", "Recall", "F1", "Trains?", "Names cause?"), ("Detector bank", "0.70", "0.35", "No", "Yes"), ("Linear predictor", "0.69", "0.38", "Yes", "No"), ("Isolation Forest", "0.67", "0.27", "Yes", "No")], [3.0, 1.5, 1.4, 1.5, 2.0], y + 0.5, 17)
+txt(y + 2.15, 0.5, [[I("Equal clean-data alarm rate (≈ 22/h): equal recall, so no accuracy claim.")]], 17)
+y = y + 2.5
+pic("fig4_context.png", XR + 1.0, y, 7.4)
+txt(y + 2.85, 1.2, [[I("Fig. 3 [simulated household] Light + fan: surprise 0.74 at 14:00, 4.54 at 03:00. Alarm after 6 samples in a row: 86% of injected 30-min anomalies caught, 1.9 flagged samples/day (10 seeds). Hour ignored: AUC 0.52–0.56; hour-aware 0.95–0.98.")]], 17)
 
 # ---- Conclusions (rows 3-4 merged at right)
 c = T.cell(3, 1)
