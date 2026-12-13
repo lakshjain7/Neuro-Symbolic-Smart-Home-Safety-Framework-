@@ -41,7 +41,7 @@ def settext(par, txt, size=None):
     for r in rs[1:]: r.text = ""
     if size: rs[0].font.size = Pt(size)
 settext(paras[0], "Context-Aware Anomaly Detection and Device Localisation in Smart Homes using a Neuro-Symbolic Spatio-Temporal Graph Transformer", 30)
-settext(paras[1], "Laksh Jain, Srisa Mam, Aryaman Gajrani and Call of Kesri", 24)
+settext(paras[1], "Laksh Jain, A. Sirisha, Aryaman Gajrani and Gaurav Kesari", 24)
 settext(paras[2], "Department of ______, Chaitanya Bharathi Institute of Technology", 20)
 for p_ in paras[3:]: p_._p.getparent().remove(p_._p)
 
@@ -65,10 +65,10 @@ add(c, [N("Anomaly detection in smart homes means recognising when a device beha
 
 # ---- Introduction
 c = T.cell(1, 0)
-add(c, [B("The problem. "), N("A smart home streams power readings from many devices, and the task is to detect anomalies in them. An anomaly is a reading or a pattern of activity that departs from what is normal for a device at that hour, given what its neighbours are doing. Context decides the outcome: 1.5 kW is normal for a kettle at 7 am and a hazard for a stove ring at 3 am. Safety follows from detection, but detection is the task.")], 19, after=10)
-add(c, [B("Why the cause matters. "), N("A reading can be anomalous because the household changed what it does or because the measurement is wrong, and the measurement can be wrong at the meter or on the way to the cloud. A single meter cannot separate these, so a detector should also say which one applies.")], 19, after=10)
-add(c, [B("Why a shared circuit matters. "), N("In a house, the distribution board (the fuse box) holds one circuit breaker per circuit. That breaker is the only switch that cuts power to every socket on the circuit, and it cannot single one out. All sockets share one voltage, so a heavy load on one socket lowers the voltage on its neighbours. Where a device sits therefore changes what the other devices read.")], 19, after=10)
-add(c, [B("Our approach: patterns first, then detection. "), N("We first learn two kinds of pattern as a graph, namely that one device tends to switch a fixed time after another and that devices on one circuit disturb each other’s voltage. We then score every reading against its context, which consists of the device’s own history, its neighbours along graph edges and the hour of day, and apply physical rules to name the cause.")], 19, after=10)
+add(c, [B("The problem. "), N("A smart home streams power readings from many devices, and the task is to detect anomalies in them. An anomaly is a reading or a pattern of activity that departs from what is normal for a device at that hour, given what its neighbours are doing. Context decides the outcome: 1.5 kW is normal for a kettle at 7 am and a hazard for a stove ring at 3 am. Safety follows from detection, but detection is the task.")], 18, after=8)
+add(c, [B("Why the cause matters. "), N("A reading can be anomalous because the household changed what it does or because the measurement is wrong, and the measurement can be wrong at the meter or on the way to the cloud. A single meter cannot separate these, so a detector should also say which one applies.")], 18, after=8)
+add(c, [B("Why a shared circuit matters. "), N("In a house, the distribution board (the fuse box) holds one circuit breaker per circuit. That breaker is the only switch that cuts power to every socket on the circuit, and it cannot single one out. All sockets share one voltage, so a heavy load on one socket lowers the voltage on its neighbours. Where a device sits therefore changes what the other devices read.")], 18, after=8)
+add(c, [B("Our approach: patterns first, then detection. "), N("We first learn two kinds of pattern as a graph, namely that one device tends to switch a fixed time after another and that devices on one circuit disturb each other’s voltage. We then score every reading against its context, which consists of the device’s own history, its neighbours along graph edges and the hour of day, and apply physical rules to name the cause.")], 18, after=8)
 
 # ---- Data acquisition: measurement board photo + data sources
 c = T.cell(2, 0)
@@ -84,7 +84,7 @@ rows_ = [("Source", "Content", "Used for"),
          ("Generated home (synthetic)", "8 devices on 2 circuits, 26 days at 1-min, 60 anomalies of 5 types added to the last 7 days", "graph transformer, pattern rule"),
          ("Fault set", "8 fault types, 20 random placements each, added to the board data", "physical rules, Isolation Forest")]
 for ri, row in enumerate(rows_):
-    gt.rows[ri].height = Inches(0.4 if ri == 0 else 0.74)
+    gt.rows[ri].height = Inches(0.38 if ri == 0 else 0.68)
     for ci, v in enumerate(row):
         cell = gt.cell(ri, ci); cell.text_frame.text = ""; cell.margin_top = cell.margin_bottom = Inches(0.03)
         runs(cell.text_frame.paragraphs[0], [(v, ri == 0 or ci == 0, False)], 13)
@@ -234,5 +234,5 @@ REFS = (
  "G. W. Hart, “Nonintrusive appliance load monitoring,” Proc. IEEE, vol. 80, no. 12, pp. 1870 to 1891, 1992.",
  "V. Chandola, A. Banerjee and V. Kumar, “Anomaly detection: a survey,” ACM Comput. Surv., vol. 41, no. 3, art. 15, 2009.")
 for k, ref in enumerate(REFS, 1):
-    add(c, [N("[%d] %s" % (k, ref))], 17.5, after=6)
+    add(c, [N("[%d] %s" % (k, ref))], 16.5, after=5)
 prs.save(out); print("saved", out)
