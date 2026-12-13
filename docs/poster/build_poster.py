@@ -56,7 +56,7 @@ for r in T.rows: Y.append(Y[-1] + Emu(r.height).inches)
 c = T.cell(0, 0)
 add(c, [B("Problem. "), N("An odd reading on a shared power strip can come from the household, the meter, or the data path. Telling them apart needs an algorithm that knows what is normal.")], 24)
 add(c, [B("Algorithms. "), N("(1) Event extraction from power steps. (2) Relation learning: “A then B after d seconds”, tested against shuffled event times. (3) Time context: surprise = −ln P(plugs on | hour). (4) Fault checks that name a likely cause.")], 24)
-add(c, [B("Findings. "), N("The relation learner recovered the intended charger→mixer pattern (delay 36.5 s) and also exposed structure created by the experiment script; on a synthetic benchmark it recovered a planted 120 s delay as 117 s. Surprise makes the same plug state routine at 14:00 (47% of samples) and rare at 03:00 (1.2%). The fault checks match two standard detectors and add a cause label.")], 24)
+add(c, [B("Findings. "), N("The relation learner recovered the intended charger→mixer pattern (delay 36.5 s) and also exposed structure created by the experiment script; on a synthetic benchmark it recovered a planted 120 s delay as 117 s. On a year of real household data (AMPds2), hour-aware surprise explained the next year better than a fixed day/night split (+0.19 nats per 5-min sample, interval 0.18 to 0.20). The fault checks match two standard detectors and add a cause label.")], 24)
 
 # ---- Introduction (text + pipeline figure)
 c = T.cell(1, 0)
@@ -123,8 +123,8 @@ def table(rows, widths, y, size, rh=0.36):
     for ci, w_ in enumerate(widths): gt.columns[ci].width = Inches(w_)
 
 txt(ry, 0.4, [[B("1  What Algorithm 2 finds: repeatable “A then B” patterns")]], 20)
-pic("fig5_relations.png", XR + 0.5, ry + 0.45, 8.4)
-y = ry + 2.6
+pic("fig5_relations.png", XR + 1.2, ry + 0.45, 7.0)
+y = ry + 2.15
 table([("Relation (A → B)", "hits", "delay", "lift", "q", "origin"),
        ("charger on → mixer on", "6/10", "36.5 s", "3.5", "0.017", "intended"),
        ("mixer on → charger off", "6/18", "97 s", "4.2", "0.006", "script rest"),
@@ -139,17 +139,18 @@ txt(y, 0.4, [[B("2  Algorithm 4 against two standard detectors (injected faults)
 table([("Method", "Recall", "F1", "Trains?", "Names cause?"), ("Fault checks (ours)", "0.70", "0.35", "No", "Yes"), ("Linear predictor", "0.69", "0.38", "Yes", "No"), ("Isolation Forest", "0.67", "0.27", "Yes", "No")], [3.1, 1.4, 1.3, 1.5, 2.1], y + 0.45, 16)
 txt(y + 1.95, 0.9, [[B("Reading it: "), N("recall = share of injected faults caught; all three catch about 7 in 10 at the same false-alarm rate, so accuracy is a tie. Only ours states a cause and needs no training.")]], 17)
 y = y + 2.8
-txt(y, 0.4, [[B("3  Algorithm 3: the same plug state, judged by the hour")]], 20)
-pic("fig4_context.png", XR + 1.1, y + 0.4, 7.2)
-txt(y + 3.2, 1.1, [[B("Reading it: "), N("surprise S = −ln P. 0.74 nats means P ≈ 0.48 (about 1 in 2); 4.54 nats means P ≈ 0.011 (about 1 in 90). Alarm after 6 samples in a row catches 86% of injected anomalies at 1.9 flagged samples/day (10 synthetic households).")]], 17)
+txt(y, 0.4, [[B("3  Algorithm 3 on a real household (AMPds2: train on year 1, test on year 2)")]], 20)
+pic("fig6_habits.png", XR + 1.3, y + 0.4, 6.6)
+txt(y + 2.85, 1.5, [[B("Result: "), N("held-out log-likelihood per 5-min sample: hour-blind −2.27, fixed day/night −2.22, kernel −2.03 (kernel − fixed: +0.19, interval 0.18 to 0.20).")],
+                    [B("Reading it: "), N("log-likelihood = average ln P of what actually happened at that hour; +0.19 means e^0.19 ≈ 1.2× more probability on average. Each device has its own habit (TV peaks at 22:00, fridge is flat), so the same power class needs its own profile.")]], 16)
 
 # ---- Conclusions (rows 3-4 merged at right)
 c = T.cell(3, 1)
 add(c, [B("• "), N("The relation learner gives each pattern a delay, a strength (lift) and a false-discovery-adjusted p-value. It cannot tell designed structure from structure the protocol created.")], 22, after=3)
-add(c, [B("• "), N("Hour-aware surprise makes one state routine or rare depending on the time of day.")], 22, after=3)
+add(c, [B("• "), N("Hour-aware surprise, learned from one year of a real household, predicted the next year better than ignoring the hour or using a fixed day/night split.")], 22, after=3)
 add(c, [B("• "), N("Fault checks equal standard detectors in accuracy and add a cause label without training.")], 22, after=3)
-add(c, [B("Limits. "), N("Validated on one board. Usage habits differ per device (a charger runs overnight, a light does not), so each device needs its own profile.")], 22, after=3)
-add(c, [B("Next. "), N("Validate hour-aware surprise on public multi-day household data (AMPds2, iAWE); weeks-long deployment.")], 22, after=3)
+add(c, [B("Limits. "), N("Validated on one board and one public household. Usage habits differ per device (a charger runs overnight, a light does not), so each device needs its own profile.")], 22, after=3)
+add(c, [B("Next. "), N("Repeat on an Indian household (iAWE) and across homes; weeks-long deployment.")], 22, after=3)
 
 # ---- References
 c = T.cell(5, 1)
