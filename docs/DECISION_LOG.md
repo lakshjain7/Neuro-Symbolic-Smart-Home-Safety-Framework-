@@ -101,3 +101,11 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - Metric 2, anomaly AUC (TV+office+bedroom ON 30 min at 01:00-04:30): context-free 0.968, hard bins 0.954, kernel 1.000 (all intervals narrow). Ceiling effect: P(TV on) at 03:00 is 0.00 in training, so this anomaly is easy for any model. Informative part: hard bins score BELOW context-free because their 22:00-06:00 bin pools evening hours when the TV is on 49% of the time at 21:00. Do not quote 1.000 without this.
 - Device classes on 21 real devices: signature rule right on about 8 of 13 identifiable devices (names from memory of AMPds2, not yet checked against its documentation); wrong on furnace fan, heat pump (both labelled resistive), TV and wall oven (labelled motor). B2E (85 W, pf 0.98) fell in a gap of the rule (50-100 W at pf >= 0.97); fixed (resistive from 50 W), test added; class is not an input to metrics 1 and 2. Conclusion: a signature class is not a usage habit; per-device profiles are required.
 - Poster v4 replaces the synthetic context figure with the AMPds2 habit heat-map and these numbers.
+
+## AMPds2 relation replication (run 2026-12-13) [real, AMPds2, 17 devices, 5-min states, device codes]
+- Script: `prototype/demo_ampds_relations.py` (jitter null ±30 min, 300 shuffles, min 30 source events, BH q<0.05, lift>=1.5).
+- Min lag 5 min, window 2 h: 543 year-1 edges, 435 (80%) replicate in year 2. All delays 5-16 min; the 15 strongest all involve WHE (4,981 up events). p is at its floor (1/301), so q ties; ranking among them is not informative.
+- Min lag 20 min: 0 edges. Caveat: the ±30 min jitter null overlaps these delays and may remove power, so this is not proof that no long sequences exist.
+- Not verified: the physical cause of the WHE coupling (could be a real load interaction or 5-min binning of near-simultaneous events). Poster says "short-range coupling" only.
+- Spatial edge on our board [real, 2026-12-12]: voltage on plugs 1/2 after mixer OFF +0.8 V (n=17) / +1.0 V (n=15); after mixer ON -0.3 V (n=19) / -0.27 V (n=20, within noise). Asymmetry unexplained.
+- No graph transformer exists in the code; title on poster drops the word. Decision for supervisor.

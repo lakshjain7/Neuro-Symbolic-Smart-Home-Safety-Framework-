@@ -1,0 +1,7 @@
+devices used: ['B1E', 'B2E', 'BME', 'CDE', 'CWE', 'DNE', 'DWE', 'EBE', 'FGE', 'FRE', 'HPE', 'HTE', 'OFE', 'RSE', 'TVE', 'WHE', 'WOE']
+events: 148466  year-1 relations q<.05, lift>=1.5: 0
+Empty DataFrame
+Columns: [A, B, n_A, hits, delay_min, lift_y1, q_y1, lift_y2, q_y2]
+Index: []
+
+replicated in year 2 (q<.05, lift>=1.5): 0/0

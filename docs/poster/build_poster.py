@@ -70,8 +70,8 @@ for t_ in ("1  Sensing: three PZEM-004T meters, one per socket, measure voltage,
            "3  Experiment: a timed script switches the charger, mixer and speaker; every action is time-stamped."):
     add(c, [N(t_)], 20, after=2)
 da_y = Y[2] + 2.3
-pic("fig2_mixer_trace.png", XL, da_y, 8.2)
-cap = s.shapes.add_textbox(Inches(XL), Inches(da_y + 2.95), Inches(9.4), Inches(0.5)); cap.text_frame.word_wrap = True
+pic("fig2_mixer_trace.png", XL, da_y, 7.6)
+cap = s.shapes.add_textbox(Inches(XL), Inches(da_y + 2.55), Inches(9.4), Inches(0.5)); cap.text_frame.word_wrap = True
 runs(cap.text_frame.paragraphs[0], [("Fig. 1 Mixer power with the logged ON (green) and OFF (red) times.", False, True)], 18)
 
 # ---- Methodology: plain steps
@@ -123,18 +123,18 @@ table([("A → B (A switches, then B)", "B followed A", "delay", "lift", "q", "w
 txt(y + 1.8, 1.5, [[B("Reading it. "), N("“B followed A” counts how often B switched within 5 min of A. “Delay” is the typical wait between them. Lift is how much more often than chance (0.63 ÷ 0.20 = 3.5); q is the p-value corrected for testing many pairs. “Script pause” means a wait we ourselves put between actions, so it repeats by construction: the learner finds it, but it is not a household habit. Only the first row was designed.")]], 15)
 y = ry + 7.2
 txt(y, 0.4, [[B("2  Same learner on a real year-long household (AMPds2, device codes)")]], 20)
-txt(y + 0.45, 1.5, [[N("AMPDS_PLACEHOLDER")]], 15)
-y = ry + 8.9
+txt(y + 0.45, 1.5, [[N("Learned on year 1, re-tested on year 2 (events = devices switching ON/OFF, 148,466 of them; 17 devices). Year 1 gave 543 time edges, with delays of 5 to 16 min; 435 of them (80%) appear again in year 2. The 15 strongest all involve the water heater (4,981 switch-ons): other devices change state within minutes of it, e.g. the TV turns on about 9 min after it switches off. With delays of 20 min or more, no edge passed the test. So the patterns that repeat are short-range coupling, not long habits. Names are AMPds2 codes.")]], 15)
+y = ry + 9.25
 txt(y, 0.4, [[B("3  Hour-of-day model on the same household (learn year 1, test year 2)")]], 20)
 pic("fig6_habits.png", XR + 1.8, y + 0.4, 5.6)
-txt(y + 2.3, 1.8, [[B("Reading it. "), N("The score is the average log-probability the model gave to what really happened in each 5-minute slot. Higher is better: −2.27 means a typical true state was given probability e^−2.27 ≈ 10%; our hour-aware model scores −2.03 (≈ 13%), against −2.22 (≈ 11%) for a fixed day/night split. The gain, +0.19 (interval 0.18 to 0.20), is small per slot but consistent. Each device keeps its own habit: the TV is almost never on at midnight, the fridge is on all day.")]], 15)
-y = ry + 13.2
+txt(y + 2.5, 1.8, [[B("Reading it. "), N("The score is the average log-probability the model gave to what really happened in each 5-minute slot. Higher is better: −2.27 means a typical true state was given probability e^−2.27 ≈ 10%; our hour-aware model scores −2.03 (≈ 13%), against −2.22 (≈ 11%) for a fixed day/night split. The gain, +0.19 (interval 0.18 to 0.20), is small per slot but consistent. Each device keeps its own habit: the TV is almost never on at midnight, the fridge is on all day.")]], 15)
+y = ry + 13.3
 txt(y, 0.9, [[B("4  Physics checks vs two standard detectors (injected faults). "), N("Recall, the share of injected faults caught at the same false-alarm rate: our checks 0.70, linear predictor 0.69, Isolation Forest [1] 0.67. Accuracy is a tie; ours needs no training and names a cause.")]], 15)
 
 # ---- Conclusions (rows 3-4 merged at right)
 c = T.cell(3, 1)
 add(c, [B("• "), N("On our board the learner recovered the one designed pattern (charger on, then mixer on, 36.5 s later) and showed that mixer switching shifts the voltage seen by its neighbours: the graph has both time and space edges.")], 21, after=3)
-add(c, [B("• "), N("AMPDS_CONCL")], 21, after=3)
+add(c, [B("• "), N("On a real year-long household, 435 of 543 time edges found in year 1 reappeared in year 2, all at delays under 16 min; none appeared at 20 min or more, and the strongest centre on the water heater.")], 21, after=3)
 add(c, [B("• "), N("An hour-aware model predicted a real household’s next year better than a fixed day/night split (average log-probability −2.03 vs −2.22).")], 21, after=3)
 add(c, [B("• "), N("Physics checks match standard detectors in accuracy and add a cause.")], 21, after=3)
 add(c, [B("Limits. "), N("One board, one public household, no graph transformer yet. Next: iAWE (Indian household), weeks-long deployment, a learned attention layer over the graph.")], 21, after=3)
