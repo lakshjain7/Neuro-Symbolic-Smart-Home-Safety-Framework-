@@ -1,0 +1,40 @@
+synthetic home: 8 devices, 2 circuits, 26 days at 1 min = 37440 steps; train 16 d, val 3 d, test 7 d
+injected anomalies in test: 60 ({'wrong_hour': 12, 'data_spike': 12, 'stuck_voltage': 12, 'gain_drift': 12, 'missing_follower': 12})
+learned on-on edges: [('kettle', 'mixer'), ('laptop', 'charger'), ('speaker', 'kettle'), ('tv', 'fan')]
+planted: [('kettle', 'mixer'), ('laptop', 'charger'), ('tv', 'fan')]
+edges allowed: 26 of 56 possible directed pairs (same-circuit + learned)
+
+=== results (same alarm budget: 2 false alarms/day, calibrated on clean validation) ===
+z-score (no context)         [mad] false alarms/day  2.6 | detected 12/60 (20%) | right device 6/60 (10%) | wrong_ 0/12 data_s 6/12 stuck_ 1/12 gain_d 0/12 missin 5/12
+  epoch 1/5 masked-reading NLL -0.247
+  epoch 2/5 masked-reading NLL -0.737
+  epoch 3/5 masked-reading NLL -1.083
+  epoch 4/5 masked-reading NLL -0.977
+  epoch 5/5 masked-reading NLL -0.906
+graph transformer (full)     [mad] false alarms/day  2.0 | detected 19/60 (32%) | right device 19/60 (32%) | wrong_ 8/12 data_s 11/12 stuck_ 0/12 gain_d 0/12 missin 0/12
+graph transformer (full)     [q995] false alarms/day  3.0 | detected 23/60 (38%) | right device 22/60 (37%) | wrong_ 10/12 data_s 12/12 stuck_ 0/12 gain_d 1/12 missin 0/12
+   (152 s)
+  epoch 1/5 masked-reading NLL -0.297
+  epoch 2/5 masked-reading NLL -0.739
+  epoch 3/5 masked-reading NLL -0.838
+  epoch 4/5 masked-reading NLL -1.006
+  epoch 5/5 masked-reading NLL -1.079
+  - no spatial attention     [mad] false alarms/day  2.8 | detected 20/60 (33%) | right device 19/60 (32%) | wrong_ 9/12 data_s 10/12 stuck_ 0/12 gain_d 1/12 missin 0/12
+  - no spatial attention     [q995] false alarms/day  2.4 | detected 19/60 (32%) | right device 18/60 (30%) | wrong_ 7/12 data_s 11/12 stuck_ 0/12 gain_d 1/12 missin 0/12
+   (88 s)
+  epoch 1/5 masked-reading NLL -0.266
+  epoch 2/5 masked-reading NLL -0.659
+  epoch 3/5 masked-reading NLL -0.992
+  epoch 4/5 masked-reading NLL -0.975
+  epoch 5/5 masked-reading NLL -1.202
+  - no graph (dense attention) [mad] false alarms/day  2.2 | detected 17/60 (28%) | right device 17/60 (28%) | wrong_ 7/12 data_s 10/12 stuck_ 0/12 gain_d 0/12 missin 0/12
+  - no graph (dense attention) [q995] false alarms/day  2.0 | detected 19/60 (32%) | right device 17/60 (28%) | wrong_ 6/12 data_s 11/12 stuck_ 0/12 gain_d 2/12 missin 0/12
+   (152 s)
+  epoch 1/5 masked-reading NLL -0.248
+  epoch 2/5 masked-reading NLL -0.792
+  epoch 3/5 masked-reading NLL -1.087
+  epoch 4/5 masked-reading NLL -1.066
+  epoch 5/5 masked-reading NLL -1.000
+  - no hour of day           [mad] false alarms/day  2.8 | detected 18/60 (30%) | right device 17/60 (28%) | wrong_ 5/12 data_s 12/12 stuck_ 0/12 gain_d 1/12 missin 0/12
+  - no hour of day           [q995] false alarms/day  3.2 | detected 20/60 (33%) | right device 17/60 (28%) | wrong_ 6/12 data_s 12/12 stuck_ 0/12 gain_d 2/12 missin 0/12
+   (158 s)

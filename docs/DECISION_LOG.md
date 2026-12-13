@@ -109,3 +109,11 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - Not verified: the physical cause of the WHE coupling (could be a real load interaction or 5-min binning of near-simultaneous events). Poster says "short-range coupling" only.
 - Spatial edge on our board [real, 2026-12-12]: voltage on plugs 1/2 after mixer OFF +0.8 V (n=17) / +1.0 V (n=15); after mixer ON -0.3 V (n=19) / -0.27 V (n=20, within noise). Asymmetry unexplained.
 - No graph transformer exists in the code; title on poster drops the word. Decision for supervisor.
+
+## Graph transformer on a synthetic home (2026-12-13) [synthetic benchmark]
+- Code: `nsg/synth_home.py`, `nsg/gtransformer.py`, `demo_graph_transformer.py`. 8 devices, 2 circuits, 26 days at 1 min; 60 injected anomalies (12 per kind) in the last 7 days; 2 false alarms/day budget calibrated on clean validation. One data seed, one model seed (n=60, so differences of 1-3 are noise).
+- Learned edges: 3/3 planted + 1 false (speaker->kettle).
+- Primary (MAD normalisation, chosen before seeing test results): z-score 12/60 (device 6); full 19/60 (19); no spatial 20 (19); no graph 17 (17); no hour 18 (17). Wrong-hour 0/8/9/7/5 of 12; spike 6/11/10/10/12.
+- Second normalisation (99.5th percentile) was added AFTER seeing run-1 test results; reported in `graph_transformer_output.txt`: full 23/60, others 19-20. Not used as the headline.
+- Honest findings: spatial attention and graph mask show no measurable gain; hour helps wrong-hour use; frozen voltage (<1 V change), power drift and missing follower are not detected (diagnostic: drift segments exceed validation 99.5th in 7/12 cases but not the global alarm threshold; missing follower scores ~0.1 of it).
+- Title restored to the user's original (with "Transformer"); poster states it was tested on synthetic data only.
