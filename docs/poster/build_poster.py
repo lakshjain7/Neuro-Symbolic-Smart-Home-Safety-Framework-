@@ -34,7 +34,7 @@ def settext(par, txt, size=None):
     rs = par.runs; rs[0].text = txt
     for r in rs[1:]: r.text = ""
     if size: rs[0].font.size = Pt(size)
-settext(paras[0], "Learning What Is Normal for a Plug Board: Fault, Relation and Time-of-Day Checks from Three Power Meters", 34)
+settext(paras[0], "Context-Aware Anomaly Detection and Device Localisation in Smart Homes using a Neuro-Symbolic Spatio-Temporal Graph", 32)
 settext(paras[1], "Laksh Jain, Author 2 and Author 3", 24)
 settext(paras[2], "Department of ______, Chaitanya Bharathi Institute of Technology", 20)
 for p_ in paras[3:]: p_._p.getparent().remove(p_._p)
@@ -52,27 +52,29 @@ XL, XR = L + 0.35, L + CW + 0.35
 Y = [TOP]; 
 for r in T.rows: Y.append(Y[-1] + Emu(r.height).inches)
 
-# ---- Abstract
+# ---- Abstract (one paragraph, no findings)
 c = T.cell(0, 0)
-add(c, [B("Problem. "), N("An odd reading on a shared power strip can come from the household, the meter, or the data path. Telling them apart needs an algorithm that knows what is normal.")], 24)
-add(c, [B("Algorithms. "), N("(1) Event extraction from power steps. (2) Relation learning: “A then B after d seconds”, tested against shuffled event times. (3) Time context: surprise = −ln P(plugs on | hour). (4) Fault checks that name a likely cause.")], 24)
-add(c, [B("Findings. "), N("The relation learner recovered the intended charger→mixer pattern (delay 36.5 s) and also exposed structure created by the experiment script; on a synthetic benchmark it recovered a planted 120 s delay as 117 s. On a year of real household data (AMPds2), hour-aware surprise explained the next year better than a fixed day/night split (+0.19 nats per 5-min sample, interval 0.18 to 0.20). The fault checks match two standard detectors and add a cause label.")], 24)
+add(c, [N("A smart-home safety system must decide, from a few power meters, whether an unusual reading means a risky change in how the home is used, a faulty meter, or corrupted data. A threshold on one meter cannot tell these apart, because ordinary use, such as starting a mixer, looks like a fault. We propose a neuro-symbolic approach that combines physical rules with a learned graph of how devices on one circuit influence each other, in time (one switches after another) and in space (they share the same supply), and with a model of what is normal at each hour of the day. The system raises an alarm together with a probable cause and points to the device involved. We evaluate it on a three-socket board we instrumented and on a public year-long household dataset.")], 27, after=4)
 
-# ---- Introduction (text + pipeline figure)
+# ---- Introduction
 c = T.cell(1, 0)
-add(c, [B("Why a power strip is hard. "), N("One breaker, no per-plug switch: all plugs share one supply, so a load on plug 3 also moves the voltage seen on plugs 1 and 2. A threshold on one meter cannot tell a new load from a faulty meter.")], 21, after=3)
-add(c, [B("Neuro-symbolic idea. "), N("Symbolic: physics rules that must hold (P ≤ V·I, same supply voltage on all meters). Learned: which plug tends to switch after which, and which combinations are normal at each hour.")], 21, after=3)
-pic("fig1_pipeline.png", XL, Y[1] + 3.5, PIC_W)
+add(c, [B("The challenge: three suspects, one reading. "), N("A phone charger, a speaker and a kitchen mixer share one extension board. The power meter jumps. Is the mixer simply starting (normal), is a meter misreading (instrument fault), or was the number damaged on its way to the cloud (data-path fault)? Guess wrong and a system either misses a hazard or raises false alarms until people switch it off.")], 20, after=4)
+add(c, [B("Why a shared circuit makes it harder. "), N("In a house, the distribution board (the fuse box) holds one circuit breaker per circuit. That breaker is the only switch that cuts power to every socket on the circuit, and it cannot single out one socket. So (i) a fault on one plug trips them all, and (ii) all sockets share one voltage: a heavy load on one lowers the voltage on its neighbours. Where a device sits on the circuit changes what the others read.")], 20, after=4)
+add(c, [B("Our idea. "), N("Physical rules say what can never be true (power cannot exceed voltage × current). A learned graph says what usually happens: each device is a node, a time edge means “B tends to switch on a fixed time after A”, a space edge means “B’s voltage moves when A switches”. A time-of-day model says what is normal at this hour. Together they say whether a reading is unusual and why.")], 20, after=4)
+add(c, [B("Goal. "), N("Detect anomalies, name the likely cause, and localise the device, without hand-written rules per household.")], 20, after=4)
 
-# ---- Data acquisition  (rows 2-3 merged at left)
+# ---- Data acquisition (vertical steps + trace)
 c = T.cell(2, 0)
-add(c, [N("3 PZEM-004T → ESP32 → ThingSpeak, one reading per ~20 s (V, I, P, S, pf, f, energy). One 3-socket board on one C16 breaker. Guided run: charger, speaker and mixer switched on a timed script; each action timestamped.")], 21)
-da_y = Y[2] + 1.75
-pic("fig2_mixer_trace.png", XL, da_y, 8.9)
-cap = s.shapes.add_textbox(Inches(XL), Inches(da_y + 3.15), Inches(9.4), Inches(0.5)); cap.text_frame.word_wrap = True
-runs(cap.text_frame.paragraphs[0], [("Fig. 1 Mixer power with logged ON/OFF. Algorithm 1 locates 63/78 logged actions.", False, True)], 17)
+for t_ in ("1  Sensing: three PZEM-004T meters, one per socket, measure voltage, current and power.",
+           "2  Transport: an ESP32 sends a reading about every 20 s to the ThingSpeak cloud.",
+           "3  Experiment: a timed script switches the charger, mixer and speaker; every action is time-stamped."):
+    add(c, [N(t_)], 20, after=2)
+da_y = Y[2] + 2.3
+pic("fig2_mixer_trace.png", XL, da_y, 8.2)
+cap = s.shapes.add_textbox(Inches(XL), Inches(da_y + 2.95), Inches(9.4), Inches(0.5)); cap.text_frame.word_wrap = True
+runs(cap.text_frame.paragraphs[0], [("Fig. 1 Mixer power with the logged ON (green) and OFF (red) times.", False, True)], 18)
 
-# ---- Methodology: split / use / combine / evaluate + one real snippet + algorithm steps
+# ---- Methodology: plain steps
 box = s.shapes.add_textbox(Inches(XL - 0.1), Inches(Y[4] + 0.75), Inches(9.6), Inches(6.0)); tfm = box.text_frame; tfm.word_wrap = True
 def mpar(parts, sz, first=False, before=3):
     par = tfm.paragraphs[0] if first else tfm.add_paragraph(); par.space_before = Pt(before); par.space_after = Pt(0); runs(par, parts, sz); return par
@@ -80,20 +82,18 @@ def code(lines, sz=13):
     for ln in lines:
         par = tfm.add_paragraph(); par.space_after = Pt(0)
         r = par.add_run(); r.text = ln; r.font.size = Pt(sz); r.font.name = "Courier New"
-mpar([B("Split. "), N("Four independent components read the same stream: (1) events, (2) relations, (3) time context, (4) fault checks. Each is trained and scored on its own.")], 17, first=True)
-mpar([B("Use. "), N("Meters → events (power steps) → relations and context learn “normal” → fault checks run live. Alarm = a broken pattern, an hour-unusual state, or a physics violation.")], 17)
-mpar([B("Combine. "), N("One alarm table (time, plug, type, cause). Fault checks give instrument / data-path / undetermined; a broken pattern or hour-unusual state points to a change in household use.")], 17)
-mpar([B("Evaluate. "), N("Held-out time (train year 1, test year 2); shuffled-time nulls with FDR; faults injected at a matched false-alarm rate against two baselines; a planted-answer benchmark.")], 17)
-mpar([B("Algorithm 2 core (condensed from the code)")], 17, before=6)
-code(["for A in event_types:  for B in event_types:",
-      "  hit[d] = #{A: B in (d, d+w]}      # every delay band d",
-      "  z = (hit - mean_null) / sd_null   # null: B shifted +-150 s",
-      "  best = argmax(z);  p = (1+#{null_max >= z[best]})/(1+N)",
-      "q = benjamini_hochberg(p)  # keep q<.05, lift>=1.5, hits>=4"], 14)
-mpar([B("Steps of the other algorithms")], 17, before=6)
-mpar([B("1 Events: "), N("D = mean of next 3 P − mean of previous 3 P; step if |D| > max(3σ, 2 W); a short up-and-back pulse counts as ON+OFF.")], 15, before=1)
-mpar([B("3 Context: "), N("P(c|h) = (Σ K(h,b) N[b,c] + α) / (Σ K(h,b) N[b] + α|C|); surprise = −ln P; alarm if above the 99th percentile of training for k samples.")], 15, before=1)
-mpar([B("4 Faults: "), N("range → data path; P > 1.05·V·I, frozen voltage, or one meter > 2 V off the median of three → instrument; other outliers → undetermined.")], 15, before=1)
+mpar([B("Step 1 – Find the switching moments. "), N("A jump in power that stays is a device turning on or off. Each one is an event (plug, time, up or down).")], 17, first=True)
+mpar([B("Step 2 – Build the graph. "), N("Every device is a node. For each pair (A, B) we ask: does B switch after A, at a repeatable delay, more often than when B’s times are shuffled? Pairs that pass become time edges. Devices on the same circuit are also joined by space edges, from how voltage moves when a neighbour switches.")], 17)
+mpar([B("Step 3 – Learn the hour. "), N("A zone is one metered socket (in the public dataset, one room’s devices). We count which zones are on together at each hour; a combination rare at that hour is “surprising”.")], 17)
+mpar([B("Step 4 – Check the physics. "), N("Rules reject impossible readings, e.g. power above voltage × current, or one meter’s voltage far from the other two.")], 17)
+mpar([B("Combine. "), N("Steps 2–4 run on the same events. Physics violations give a cause (meter or data path); a missing graph edge or an hour-unusual state means the household changed what it does. All go in one alarm table.")], 17)
+mpar([B("Evaluate. "), N("Learn on the first half of the data and test on the second; compare with shuffled times (false-discovery controlled); inject faults and compare with two standard detectors.")], 17)
+mpar([B("Core of Step 2 (from our code)")], 16, before=5)
+code(["for A in events:  for B in events:",
+      "  hit[d] = #{A followed by B within (d, d+w]}",
+      "  z = (hit - mean_shuffled) / sd_shuffled",
+      "  p = (1 + #{shuffles >= best z}) / (1 + N)",
+      "keep edge if q < .05 (false-discovery) and lift >= 1.5"], 13)
 
 # ---- Results (rows 0-2 merged at right)
 c = T.cell(0, 1)
@@ -112,42 +112,38 @@ def table(rows, widths, y, size, rh=0.36):
             cell.text_frame.paragraphs[0].alignment = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
     for ci, w_ in enumerate(widths): gt.columns[ci].width = Inches(w_)
 
-txt(ry, 0.4, [[B("1  What Algorithm 2 finds: repeatable “A then B” patterns")]], 20)
-pic("fig5_relations.png", XR + 1.2, ry + 0.45, 7.0)
-y = ry + 2.15
-table([("Relation (A → B)", "hits", "delay", "lift", "q", "origin"),
-       ("charger on → mixer on", "6/10", "36.5 s", "3.5", "0.017", "intended"),
-       ("mixer on → charger off", "6/18", "97 s", "4.2", "0.006", "script rest"),
-       ("mixer off → charger on", "6/17", "148 s", "2.7", "0.006", "script rest"),
-       ("mixer on → charger on", "6/18", "196 s", "4.3", "0.008", "script rest"),
-       ("mixer on → speaker off", "5/18", "58 s", "2.8", "0.012", "script rest"),
-       ("mixer off → charger off", "5/17", "39 s", "5.0", "0.036", "script wait")], [3.0, 0.9, 1.1, 0.8, 1.0, 2.6], y, 16)
-txt(y + 2.6, 2.2, [[B("Reading it: "), N("hits = switch-ons of A followed by B within 300 s (6 of 10). Lift = follow-rate ÷ chance (0.63 ÷ 0.20 = 3.5). q = adjusted p-value: shuffling event times by ±150 s seldom reproduces the alignment; about 1.7% of findings at this level are expected to be false. The learner reports any repeatable alignment, so it also reports what the script’s fixed rests created.")],
-                   [B("Check on a synthetic benchmark (24 h × 5 runs, delay planted at 120 ± 15 s): "), N("recovered 5/5, mean 117 s (3 s error).")]], 17)
-y = y + 4.75
-txt(y, 0.4, [[B("2  Algorithm 4 against two standard detectors (injected faults)")]], 20)
-table([("Method", "Recall", "F1", "Trains?", "Names cause?"), ("Fault checks (ours)", "0.70", "0.35", "No", "Yes"), ("Linear predictor", "0.69", "0.38", "Yes", "No"), ("Isolation Forest", "0.67", "0.27", "Yes", "No")], [3.1, 1.4, 1.3, 1.5, 2.1], y + 0.45, 16)
-txt(y + 1.95, 0.9, [[B("Reading it: "), N("recall = share of injected faults caught; all three catch about 7 in 10 at the same false-alarm rate, so accuracy is a tie. Only ours states a cause and needs no training.")]], 17)
-y = y + 2.8
-txt(y, 0.4, [[B("3  Algorithm 3 on a real household (AMPds2: train on year 1, test on year 2)")]], 20)
-pic("fig6_habits.png", XR + 1.3, y + 0.4, 6.6)
-txt(y + 2.85, 1.5, [[B("Result: "), N("held-out log-likelihood per 5-min sample: hour-blind −2.27, fixed day/night −2.22, kernel −2.03 (kernel − fixed: +0.19, interval 0.18 to 0.20).")],
-                    [B("Reading it: "), N("log-likelihood = average ln P of what actually happened at that hour; +0.19 means e^0.19 ≈ 1.2× more probability on average. Each device has its own habit (TV peaks at 22:00, fridge is flat), so the same power class needs its own profile.")]], 16)
+txt(ry, 0.4, [[B("1  The learned graph on our board (time edges and space edges)")]], 20)
+pic("fig7_graph.png", XR + 1.0, ry + 0.45, 7.4)
+y = ry + 3.85
+table([("A → B (A switches, then B)", "B followed A", "delay", "lift", "q", "why it exists"),
+       ("charger on → mixer on", "6 of 10", "36.5 s", "3.5", "0.017", "designed"),
+       ("mixer on → charger off", "6 of 18", "97 s", "4.2", "0.006", "script pause"),
+       ("mixer off → charger on", "6 of 17", "148 s", "2.7", "0.006", "script pause"),
+       ("mixer on → speaker off", "5 of 18", "58 s", "2.8", "0.012", "script pause")], [3.3, 1.4, 1.0, 0.7, 0.9, 1.9], y, 15, 0.34)
+txt(y + 1.8, 1.5, [[B("Reading it. "), N("“B followed A” counts how often B switched within 5 min of A. “Delay” is the typical wait between them. Lift is how much more often than chance (0.63 ÷ 0.20 = 3.5); q is the p-value corrected for testing many pairs. “Script pause” means a wait we ourselves put between actions, so it repeats by construction: the learner finds it, but it is not a household habit. Only the first row was designed.")]], 15)
+y = ry + 7.2
+txt(y, 0.4, [[B("2  Same learner on a real year-long household (AMPds2, device codes)")]], 20)
+txt(y + 0.45, 1.5, [[N("AMPDS_PLACEHOLDER")]], 15)
+y = ry + 8.9
+txt(y, 0.4, [[B("3  Hour-of-day model on the same household (learn year 1, test year 2)")]], 20)
+pic("fig6_habits.png", XR + 1.8, y + 0.4, 5.6)
+txt(y + 2.3, 1.8, [[B("Reading it. "), N("The score is the average log-probability the model gave to what really happened in each 5-minute slot. Higher is better: −2.27 means a typical true state was given probability e^−2.27 ≈ 10%; our hour-aware model scores −2.03 (≈ 13%), against −2.22 (≈ 11%) for a fixed day/night split. The gain, +0.19 (interval 0.18 to 0.20), is small per slot but consistent. Each device keeps its own habit: the TV is almost never on at midnight, the fridge is on all day.")]], 15)
+y = ry + 13.2
+txt(y, 0.9, [[B("4  Physics checks vs two standard detectors (injected faults). "), N("Recall, the share of injected faults caught at the same false-alarm rate: our checks 0.70, linear predictor 0.69, Isolation Forest [1] 0.67. Accuracy is a tie; ours needs no training and names a cause.")]], 15)
 
 # ---- Conclusions (rows 3-4 merged at right)
 c = T.cell(3, 1)
-add(c, [B("• "), N("The relation learner gives each pattern a delay, a strength (lift) and a false-discovery-adjusted p-value. It cannot tell designed structure from structure the protocol created.")], 22, after=3)
-add(c, [B("• "), N("Hour-aware surprise, learned from one year of a real household, predicted the next year better than ignoring the hour or using a fixed day/night split.")], 22, after=3)
-add(c, [B("• "), N("Fault checks equal standard detectors in accuracy and add a cause label without training.")], 22, after=3)
-add(c, [B("Limits. "), N("Validated on one board and one public household. Usage habits differ per device (a charger runs overnight, a light does not), so each device needs its own profile.")], 22, after=3)
-add(c, [B("Next. "), N("Repeat on an Indian household (iAWE) and across homes; weeks-long deployment.")], 22, after=3)
+add(c, [B("• "), N("On our board the learner recovered the one designed pattern (charger on, then mixer on, 36.5 s later) and showed that mixer switching shifts the voltage seen by its neighbours: the graph has both time and space edges.")], 21, after=3)
+add(c, [B("• "), N("AMPDS_CONCL")], 21, after=3)
+add(c, [B("• "), N("An hour-aware model predicted a real household’s next year better than a fixed day/night split (average log-probability −2.03 vs −2.22).")], 21, after=3)
+add(c, [B("• "), N("Physics checks match standard detectors in accuracy and add a cause.")], 21, after=3)
+add(c, [B("Limits. "), N("One board, one public household, no graph transformer yet. Next: iAWE (Indian household), weeks-long deployment, a learned attention layer over the graph.")], 21, after=3)
 
-# ---- References
+# ---- References (IEEE style)
 c = T.cell(5, 1)
-for ref in ("Liu, Ting, Zhou, “Isolation Forest,” IEEE ICDM, 2008.",
-            "Benjamini, Hochberg, “Controlling the false discovery rate,” J. R. Stat. Soc. B, 57(1), 1995.",
-            "Makonin et al., “Electricity, water, and natural gas consumption of a residential house in Canada from 2012 to 2014 (AMPds2),” Sci. Data, 2016.",
-            "Batra et al., “Indian data for ambient water and electricity sensing (iAWE),” BuildSys, 2013.",
-            "Wilson, “Probable inference, the law of succession, and statistical inference,” JASA, 22, 1927."):
-    add(c, [N(ref)], 20, after=4)
+for ref in ("[1] F. T. Liu, K. M. Ting and Z.-H. Zhou, “Isolation forest,” in Proc. 8th IEEE Int. Conf. Data Mining (ICDM), Pisa, Italy, 2008, pp. 413–422.",
+            "[2] Y. Benjamini and Y. Hochberg, “Controlling the false discovery rate: a practical and powerful approach to multiple testing,” J. R. Stat. Soc. B, vol. 57, no. 1, pp. 289–300, 1995.",
+            "[3] S. Makonin, B. Ellert, I. V. Bajić and F. Popowich, “Electricity, water, and natural gas consumption of a residential house in Canada from 2012 to 2014,” Sci. Data, vol. 3, art. 160037, 2016.",
+            "[4] E. B. Wilson, “Probable inference, the law of succession, and statistical inference,” J. Am. Stat. Assoc., vol. 22, no. 158, pp. 209–212, 1927."):
+    add(c, [N(ref)], 19, after=4)
 prs.save(out); print("saved", out)

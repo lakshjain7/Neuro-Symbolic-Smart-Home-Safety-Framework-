@@ -1,0 +1,20 @@
+devices used: ['B1E', 'B2E', 'BME', 'CDE', 'CWE', 'DNE', 'DWE', 'EBE', 'FGE', 'FRE', 'HPE', 'HTE', 'OFE', 'RSE', 'TVE', 'WHE', 'WOE']
+events: 148466  year-1 relations q<.05, lift>=1.5: 543
+       A        B  n_A  hits  delay_min  lift_y1   q_y1  lift_y2   q_y2
+  WHE:up CDE:down 4981    13          5     9.59 0.0071    11.26 0.0075
+  WHE:up CWE:down 4981    19          5    11.31 0.0071    15.79 0.0075
+  WHE:up   CWE:up 4981    27          5    15.98 0.0071    13.46 0.0075
+  WHE:up DNE:down 4981    21          5    11.11 0.0071     9.02 0.0075
+  WHE:up   DNE:up 4981    20          5     8.77 0.0071    10.65 0.0075
+  WHE:up FGE:down 4981   639          5     9.67 0.0071     9.50 0.0075
+  WHE:up   FGE:up 4981   692          5    10.27 0.0071     9.39 0.0075
+  WHE:up   FRE:up 4981    75          5     7.39 0.0071     7.82 0.0075
+  TVE:up   FRE:up  614    14          5    12.67 0.0071     6.50 0.4545
+WHE:down   TVE:up 4981    28          5     9.29 0.0071    10.19 0.0075
+  WHE:up B1E:down 4981    32          5    11.83 0.0071    10.48 0.0075
+  WHE:up   B1E:up 4981    32          5    12.03 0.0071    12.66 0.0075
+  WHE:up B2E:down 4981   118          5     9.65 0.0071    11.03 0.0075
+  WHE:up   B2E:up 4981   177          5    13.43 0.0071    11.30 0.0075
+  WHE:up BME:down 4981    68          5    10.41 0.0071    12.64 0.0075
+
+replicated in year 2 (q<.05, lift>=1.5): 435/543
