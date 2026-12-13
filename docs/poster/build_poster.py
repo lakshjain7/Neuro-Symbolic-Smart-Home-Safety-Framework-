@@ -70,40 +70,30 @@ add(c, [N("3 PZEM-004T → ESP32 → ThingSpeak, one reading per ~20 s (V, I, P,
 da_y = Y[2] + 1.75
 pic("fig2_mixer_trace.png", XL, da_y, 8.9)
 cap = s.shapes.add_textbox(Inches(XL), Inches(da_y + 3.15), Inches(9.4), Inches(0.5)); cap.text_frame.word_wrap = True
-runs(cap.text_frame.paragraphs[0], [("Fig. 1 Mixer power with logged ON/OFF. Algorithm 1 locates 63/78 logged actions.", False, True)], 18)
+runs(cap.text_frame.paragraphs[0], [("Fig. 1 Mixer power with logged ON/OFF. Algorithm 1 locates 63/78 logged actions.", False, True)], 17)
 
-# ---- Methodology: the algorithms
-c = T.cell(4, 0)
-box = s.shapes.add_textbox(Inches(XL - 0.1), Inches(Y[4] + 0.55), Inches(9.6), Inches(6.1)); tfm = box.text_frame; tfm.word_wrap = True
-ALG = [
- ("Algorithm 1  Events (per meter)", [
-  "D_i = mean(P[i:i+3]) - mean(P[i-3:i])",
-  "step if |D_i| > max(3 sigma_D, 2 W); skip gaps > 60 s",
-  "short pulse = ON+OFF pair if dP, dS share a sign",
-  "   and 0.15 <= dP/dS <= 1.05;  merge OFF,ON < 45 s"]),
- ("Algorithm 2  Relations (every pair A:dir -> B:dir)", [
-  "hits = #{A events with a B in (15 s, 300 s]}",
-  "null: move every B by U(-150,150) s, repeat 2000x",
-  "p = (1 + #{null >= hits}) / 2001;  BH-correct -> q",
-  "keep if q < 0.05, lift >= 1.5, hits >= 4"]),
- ("Algorithm 3  Time context", [
-  "N[b,c] = time in half-hour b with zones-on set c",
-  "P(c|h) = (sum_b K(h,b) N[b,c] + a) / (sum_b K(h,b) N[b] + a|C|)",
-  "K = circular Gaussian (1 h); a = 0.5",
-  "S = -ln P(c|h); alarm if S > q99(train) for k samples"]),
- ("Algorithm 4  Fault checks -> cause (no training)", [
-  "range -> data path;  P > 1.05 V*I -> instrument",
-  "V frozen 6 samples, or one meter off the median",
-  "   of the 3 meters by > 2 V -> instrument",
-  "outlier with V,I,P not moving together -> undetermined"]),
-]
-first = True
-for title, lines in ALG:
-    par = tfm.paragraphs[0] if first else tfm.add_paragraph(); first = False
-    par.space_before = Pt(5); runs(par, [(title, True, False)], 19)
+# ---- Methodology: split / use / combine / evaluate + one real snippet + algorithm steps
+box = s.shapes.add_textbox(Inches(XL - 0.1), Inches(Y[4] + 0.75), Inches(9.6), Inches(6.0)); tfm = box.text_frame; tfm.word_wrap = True
+def mpar(parts, sz, first=False, before=3):
+    par = tfm.paragraphs[0] if first else tfm.add_paragraph(); par.space_before = Pt(before); par.space_after = Pt(0); runs(par, parts, sz); return par
+def code(lines, sz=13):
     for ln in lines:
         par = tfm.add_paragraph(); par.space_after = Pt(0)
-        r = par.add_run(); r.text = ln; r.font.size = Pt(15); r.font.name = "Courier New"
+        r = par.add_run(); r.text = ln; r.font.size = Pt(sz); r.font.name = "Courier New"
+mpar([B("Split. "), N("Four independent components read the same stream: (1) events, (2) relations, (3) time context, (4) fault checks. Each is trained and scored on its own.")], 17, first=True)
+mpar([B("Use. "), N("Meters → events (power steps) → relations and context learn “normal” → fault checks run live. Alarm = a broken pattern, an hour-unusual state, or a physics violation.")], 17)
+mpar([B("Combine. "), N("One alarm table (time, plug, type, cause). Fault checks give instrument / data-path / undetermined; a broken pattern or hour-unusual state points to a change in household use.")], 17)
+mpar([B("Evaluate. "), N("Held-out time (train year 1, test year 2); shuffled-time nulls with FDR; faults injected at a matched false-alarm rate against two baselines; a planted-answer benchmark.")], 17)
+mpar([B("Algorithm 2 core (condensed from the code)")], 17, before=6)
+code(["for A in event_types:  for B in event_types:",
+      "  hit[d] = #{A: B in (d, d+w]}      # every delay band d",
+      "  z = (hit - mean_null) / sd_null   # null: B shifted +-150 s",
+      "  best = argmax(z);  p = (1+#{null_max >= z[best]})/(1+N)",
+      "q = benjamini_hochberg(p)  # keep q<.05, lift>=1.5, hits>=4"], 14)
+mpar([B("Steps of the other algorithms")], 17, before=6)
+mpar([B("1 Events: "), N("D = mean of next 3 P − mean of previous 3 P; step if |D| > max(3σ, 2 W); a short up-and-back pulse counts as ON+OFF.")], 15, before=1)
+mpar([B("3 Context: "), N("P(c|h) = (Σ K(h,b) N[b,c] + α) / (Σ K(h,b) N[b] + α|C|); surprise = −ln P; alarm if above the 99th percentile of training for k samples.")], 15, before=1)
+mpar([B("4 Faults: "), N("range → data path; P > 1.05·V·I, frozen voltage, or one meter > 2 V off the median of three → instrument; other outliers → undetermined.")], 15, before=1)
 
 # ---- Results (rows 0-2 merged at right)
 c = T.cell(0, 1)
