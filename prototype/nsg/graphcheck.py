@@ -15,7 +15,8 @@ import pandas as pd
 def _times(ev: pd.DataFrame, key: str) -> np.ndarray:
     node, d = key.split(":")
     e = ev[(ev["node"] == node) & (ev["kind"] == "step") & (ev["direction"] == d)]
-    return np.sort(e["time"].astype("int64").to_numpy() / 1e9)
+    epoch = pd.Timestamp("1970-01-01", tz="UTC")
+    return np.sort((pd.to_datetime(e["time"], utc=True) - epoch).dt.total_seconds().to_numpy())
 
 
 def missing_follower_alarms(ev: pd.DataFrame, edges: List[Tuple[str, str, float]], window_s: float = 300.0,

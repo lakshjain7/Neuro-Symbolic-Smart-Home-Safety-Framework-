@@ -69,6 +69,7 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - M4 Labelled mixer speeds from the first mixer runs wrongly (said about 205 W was the 2nd knob position). From the logged runs: speed 1 about 226 W, speed 2 about 415 W.
 - M5 Called three runs "undetermined data-path fault"; they were burst aliasing (F4).
 - M6 Test written with only 24 samples per series: robust sigma from MAD was inflated by the step itself. Fixed by using 80 samples. Lesson: robust sigma needs about 50 or more samples.
+- M8 Committed and pushed 5ee9930 with two failing tests: my shell chain did not stop on a failed pytest. Bug was real: graphcheck converted timestamps with astype('int64')/1e9, which assumes nanoseconds; this pandas stores microseconds for some data. Fixed with total_seconds(); F20 numbers re-run and unchanged. Rule: gate every commit on pytest exit 0 (`pytest && git commit`).
 - M7 Earlier in the project: misread 3 meters as 9; blamed a shared gap on the data path when the user had cut the main; first voltage vote blamed healthy meters (fixed by using the median of all three).
 
 ## 5. Open items
