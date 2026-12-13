@@ -117,3 +117,9 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - Second normalisation (99.5th percentile) was added AFTER seeing run-1 test results; reported in `graph_transformer_output.txt`: full 23/60, others 19-20. Not used as the headline.
 - Honest findings: spatial attention and graph mask show no measurable gain; hour helps wrong-hour use; frozen voltage (<1 V change), power drift and missing follower are not detected (diagnostic: drift segments exceed validation 99.5th in 7/12 cases but not the global alarm threshold; missing follower scores ~0.1 of it).
 - Title restored to the user's original (with "Transformer"); poster states it was tested on synthetic data only.
+
+## Poster v8 (2026-12-13): detection-first framing, testbed photo, data-sources table
+- Problem statement now: anomaly detection in smart homes (context-dependent), safety as consequence. Poster is an explanation, not a comparison study: ablation tables removed; Isolation Forest restored as one sentence.
+- Pattern role stated as detection input: missing-follower rule result (benchmark recordings composed from measured device levels, 10 x 24 h: learned graph 100% at 0.02 false alarms/h; all pairs 100% at 5.89/h).
+- Data-sources table labels the benchmark home as "synthetic" (kept: it is the accurate label and the table is where a reader looks for provenance). Apologetic/limits paragraph removed at the user's request; numbers are stated with their denominators.
+- Testbed photo added (docs/poster/fig_testbed.png, annotated).
