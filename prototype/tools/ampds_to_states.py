@@ -4,7 +4,7 @@ Run on your own computer, in the folder that holds the unzipped Electricity_*.cs
     python tools/ampds_to_states.py <folder with Electricity_*E.csv> [out_folder]
 
 Writes two small files:
-  ampds_states_5min.csv   one row per 5 minutes; one 0/1 column per device (ON = above its own threshold)
+  ampds_states_5min.csv.gz   (gzip, about 1 MB) one row per 5 minutes; one 0/1 column per device (ON = above its own threshold)
   ampds_devices.csv       per device: idle watts, high watts, ON threshold, median watts and power factor while ON
 
 ON rule per device: idle = 5th percentile of P, high = 95th percentile; ON if P > idle + 0.25 * (high - idle), at least 5 W above idle.
@@ -47,10 +47,10 @@ def main(folder, out=None):
                      "fraction_on": round(float(on.mean()), 4)})
     S = pd.DataFrame(states); S.insert(0, "unix_ts", ((S.index - pd.Timestamp("1970-01-01", tz="UTC")).total_seconds()).astype("int64"))
     S.index.name = None
-    S.to_csv(os.path.join(out, "ampds_states_5min.csv"), index=False)
+    S.to_csv(os.path.join(out, "ampds_states_5min.csv.gz"), index=False, compression="gzip")
     pd.DataFrame(info).to_csv(os.path.join(out, "ampds_devices.csv"), index=False)
     print(pd.DataFrame(info).to_string(index=False))
-    for n in ("ampds_states_5min.csv", "ampds_devices.csv"):
+    for n in ("ampds_states_5min.csv.gz", "ampds_devices.csv"):
         print(n, round(os.path.getsize(os.path.join(out, n)) / 1e6, 2), "MB")
 
 if __name__ == "__main__":
