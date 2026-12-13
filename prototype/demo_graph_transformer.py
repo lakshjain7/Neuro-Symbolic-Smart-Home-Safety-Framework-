@@ -37,8 +37,9 @@ F_test, _ = gt.features(test_home.P, test_home.V, test_home.I, stats)
 hour = home.hour.astype(np.float32)
 va_idx = np.arange(TR + W, VA); te_idx = np.arange(VA + W, DAYS * 1440)
 
-def calibrate_and_eval(name, S_val, S_te):
-    med = np.median(S_val, 0); sc = 1.4826 * np.median(np.abs(S_val - med), 0) + 0.05
+def calibrate_and_eval(name, S_val, S_te, norm="mad"):
+    med = np.median(S_val, 0)
+    sc = (1.4826 * np.median(np.abs(S_val - med), 0) + 0.05) if norm == "mad" else (np.percentile(S_val, 99.5, 0) - med + 0.05)
     comb = lambda S: ((S - med) / sc).max(-1)                      # [steps, N]
     cv, ct = comb(S_val), comb(S_te)
     sv, st = cv.max(1), ct.max(1)
@@ -67,7 +68,7 @@ def calibrate_and_eval(name, S_val, S_te):
             k = int(np.argmax(st[seg])); node_ok = int(np.argmax(ct[seg][k])) == a.node
         r = res.setdefault(a.kind, [0, 0, 0]); r[0] += 1; r[1] += hit; r[2] += node_ok
     tot = np.array(list(res.values())).sum(0)
-    print(f"{name:<28} false alarms/day {fa:4.1f} | detected {tot[1]}/{tot[0]} ({tot[1]/tot[0]:.0%}) | right device {tot[2]}/{tot[0]} ({tot[2]/tot[0]:.0%}) | " +
+    print(f"{name:<28} [{norm}] false alarms/day {fa:4.1f} | detected {tot[1]}/{tot[0]} ({tot[1]/tot[0]:.0%}) | right device {tot[2]}/{tot[0]} ({tot[2]/tot[0]:.0%}) | " +
           " ".join(f"{k[:6]} {v[1]}/{v[0]}" for k, v in res.items()), flush=True)
     return res
 
@@ -85,5 +86,6 @@ for name, cfg in variants:
     t = time.time()
     m = gt.train(F_train, hour, cfg["block"], 0, TR, window=W, epochs=EPOCHS, seed=seed, spatial=cfg["spatial"], use_hour=cfg["use_hour"])
     Sv = gt.score(m, F_train, hour, va_idx, W); St = gt.score(m, F_test, hour, te_idx, W)
-    calibrate_and_eval(name, Sv, St)
+    np.savez_compressed(f"/tmp/claude-0/s/902327728314/scratchpad/scores_{name.strip().replace(' ','_')}.npz", Sv=Sv, St=St)
+    calibrate_and_eval(name, Sv, St, "mad"); calibrate_and_eval(name, Sv, St, "q995")
     print(f"   ({time.time()-t:.0f} s)", flush=True)
