@@ -45,3 +45,4 @@ def test_device_class():
     assert cx.device_class(5.0, 0.55) == cx.CLASS_SMPS
     assert cx.device_class(226.0, 0.76) == cx.CLASS_MOTOR
     assert cx.device_class(1500.0, 1.0) == cx.CLASS_RESISTIVE
+    assert cx.device_class(85.0, 0.98) == cx.CLASS_RESISTIVE   # AMPds2 B2E fell in the old 50-100 W gap

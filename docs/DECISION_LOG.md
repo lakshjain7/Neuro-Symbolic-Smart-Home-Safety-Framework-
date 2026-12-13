@@ -84,3 +84,13 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - README still has unsupported claims (92%, 94.3%, 88.7%, A3TGCN2, "6 anomaly classes"); `docs/RESEARCH_PLAN.md` still describes the older design; draft `prototype/configs/default_registry.yaml`, `registry.py`, `scenario.py` assume 1 s sampling.
 - Session D (main-switch cuts, extension-box zone test) not yet run.
 - User questions pending: does the mixer cut out on its own (thermal protection) or is it only the user's bursts; is the speaker always powered when plugged.
+
+## 6. Pre-registered test: hour-aware surprise on AMPds2 (written BEFORE running)
+
+- Data: AMPds2, 1-minute, 1,051,200 rows per device, reduced by prototype/tools/ampds_to_states.py to 5-minute ON/OFF states. Local time = America/Vancouver.
+- Zones (fixed now, not chosen by results): B2E, TVE, OFE, FGE (4 zones, 16 combinations).
+- Split: chronological. Train = first 12 months, test = last 12 months. Bandwidth chosen only inside the training year (last 3 training months as validation) from {0.25, 0.5, 1, 2, 3, 4, 6} h.
+- Models: context-free (one bin), hard bins (06:00-22:00 vs rest), kernel (chosen bandwidth). alpha = 0.5.
+- Metric 1: mean held-out log-likelihood per sample (higher is better); 95% interval by bootstrap over test days (block = one day).
+- Metric 2: anomaly AUC. Anomaly = TVE, OFE and B2E all ON for 30 min between 01:00 and 05:00, injected into test days (one per day); AUC of surprise, anomalous vs all other samples.
+- Success criterion stated in advance: kernel and hard bins both beat context-free on metric 1 with intervals that exclude zero. Kernel vs hard bins is reported either way; no claim that kernel wins unless its interval excludes zero.

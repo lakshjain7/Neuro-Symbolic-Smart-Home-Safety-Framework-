@@ -33,7 +33,7 @@ def device_class(p_on_w: float, pf: float) -> str:
     """Nearest load class for an ON step of size p_on_w at power factor pf."""
     if not np.isfinite(p_on_w) or not np.isfinite(pf):
         return "unknown"
-    if pf >= 0.97 and p_on_w >= 100.0:
+    if pf >= 0.97 and p_on_w >= 50.0:
         return CLASS_RESISTIVE
     if p_on_w >= 50.0 and pf < 0.97:
         return CLASS_MOTOR
