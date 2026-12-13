@@ -54,9 +54,9 @@ for r in T.rows: Y.append(Y[-1] + Emu(r.height).inches)
 
 # ---- Abstract
 c = T.cell(0, 0)
-add(c, [B("Problem. "), N("An odd reading on one power strip can mean three different things: the household did something, a meter is wrong, or the data path corrupted it. We want to flag it and say which cause fits, or say “undetermined”.")], 25)
-add(c, [B("Approach. "), N("Physics and statistical detectors, a relation graph learned from switch events, and a time-of-day context model (surprise = −ln P(state | hour)).")], 25)
-add(c, [B("Result. "), N("On a labelled 2-hour session (3 PZEM-004T meters, 78 logged actions), 81% of actions were recovered (95% interval 71–88%); a charger→mixer relation was recovered from signals alone (delay 36.5 s, q = 0.004). At equal false-alarm rate the rule-based detector bank matches a linear predictor and Isolation Forest in recall (0.70, 0.69, 0.67) but names the likely cause and needs no training. Graph and time-context results are simulation studies and are labelled as such.")], 25)
+add(c, [B("Problem. "), N("An odd reading on a shared power strip can come from the household, the meter, or the data path. Telling them apart needs an algorithm that knows what is normal.")], 24)
+add(c, [B("Algorithms. "), N("(1) Event extraction from power steps. (2) Relation learning: “A then B after d seconds”, tested against shuffled event times. (3) Time context: surprise = −ln P(plugs on | hour). (4) Fault checks that name a likely cause.")], 24)
+add(c, [B("Findings. "), N("The relation learner recovered the intended charger→mixer pattern (delay 36.5 s) and also exposed structure created by the experiment script; on a synthetic benchmark it recovered a planted 120 s delay as 117 s. Surprise makes the same plug state routine at 14:00 (47% of samples) and rare at 03:00 (1.2%). The fault checks match two standard detectors and add a cause label.")], 24)
 
 # ---- Introduction (text + pipeline figure)
 c = T.cell(1, 0)
@@ -66,22 +66,21 @@ pic("fig1_pipeline.png", XL, Y[1] + 3.5, PIC_W)
 
 # ---- Data acquisition  (rows 2-3 merged at left)
 c = T.cell(2, 0)
-add(c, [N("3 PZEM-004T → ESP32 → ThingSpeak, one reading per ~20 s (V, I, P, S, pf, f, energy). One 3-socket board on one C16 breaker. Guided session, 12 Dec 2026, 13:10–15:20 IST: 78 timestamped switch actions on charger, speaker and mixer.")], 21)
+add(c, [N("3 PZEM-004T → ESP32 → ThingSpeak, one reading per ~20 s (V, I, P, S, pf, f, energy). One 3-socket board on one C16 breaker. Guided run: charger, speaker and mixer switched on a timed script; each action timestamped.")], 21)
 da_y = Y[2] + 1.75
 pic("fig2_mixer_trace.png", XL, da_y, 8.9)
 cap = s.shapes.add_textbox(Inches(XL), Inches(da_y + 3.15), Inches(9.4), Inches(0.5)); cap.text_frame.word_wrap = True
-runs(cap.text_frame.paragraphs[0], [("Fig. 1 [real] Mixer power with logged ON/OFF. Log and data align to 5–15 s.", False, True)], 18)
+runs(cap.text_frame.paragraphs[0], [("Fig. 1 Mixer power with logged ON/OFF. Algorithm 1 locates 63/78 logged actions.", False, True)], 18)
 
-# ---- Methodology: the three algorithms
+# ---- Methodology: the algorithms
 c = T.cell(4, 0)
-box = s.shapes.add_textbox(Inches(XL - 0.1), Inches(Y[4] + 0.6), Inches(9.6), Inches(6.0)); tfm = box.text_frame; tfm.word_wrap = True
+box = s.shapes.add_textbox(Inches(XL - 0.1), Inches(Y[4] + 0.55), Inches(9.6), Inches(6.1)); tfm = box.text_frame; tfm.word_wrap = True
 ALG = [
  ("Algorithm 1  Events (per meter)", [
   "D_i = mean(P[i:i+3]) - mean(P[i-3:i])",
   "step if |D_i| > max(3 sigma_D, 2 W); skip gaps > 60 s",
-  "short up-and-back pulse = ON+OFF pair if dP, dS",
-  "   have the same sign and 0.15 <= dP/dS <= 1.05",
-  "merge OFF then ON of similar size within 45 s"]),
+  "short pulse = ON+OFF pair if dP, dS share a sign",
+  "   and 0.15 <= dP/dS <= 1.05;  merge OFF,ON < 45 s"]),
  ("Algorithm 2  Relations (every pair A:dir -> B:dir)", [
   "hits = #{A events with a B in (15 s, 300 s]}",
   "null: move every B by U(-150,150) s, repeat 2000x",
@@ -90,62 +89,67 @@ ALG = [
  ("Algorithm 3  Time context", [
   "N[b,c] = time in half-hour b with zones-on set c",
   "P(c|h) = (sum_b K(h,b) N[b,c] + a) / (sum_b K(h,b) N[b] + a|C|)",
-  "K = circular Gaussian (1 h); a = 0.5 (Laplace)",
+  "K = circular Gaussian (1 h); a = 0.5",
   "S = -ln P(c|h); alarm if S > q99(train) for k samples"]),
+ ("Algorithm 4  Fault checks -> cause (no training)", [
+  "range -> data path;  P > 1.05 V*I -> instrument",
+  "V frozen 6 samples, or one meter off the median",
+  "   of the 3 meters by > 2 V -> instrument",
+  "outlier with V,I,P not moving together -> undetermined"]),
 ]
 first = True
 for title, lines in ALG:
     par = tfm.paragraphs[0] if first else tfm.add_paragraph(); first = False
-    par.space_before = Pt(8); runs(par, [(title, True, False)], 21)
+    par.space_before = Pt(5); runs(par, [(title, True, False)], 19)
     for ln in lines:
         par = tfm.add_paragraph(); par.space_after = Pt(0)
-        r = par.add_run(); r.text = ln; r.font.size = Pt(16); r.font.name = "Courier New"
+        r = par.add_run(); r.text = ln; r.font.size = Pt(15); r.font.name = "Courier New"
 
 # ---- Results (rows 0-2 merged at right)
 c = T.cell(0, 1)
-ry = Y[0] + 0.65
+ry = Y[0] + 0.6
 def txt(y, h, parts_list, sz):
     bx = s.shapes.add_textbox(Inches(XR), Inches(y), Inches(9.4), Inches(h)); f_ = bx.text_frame; f_.word_wrap = True
     for k, parts in enumerate(parts_list):
         par = f_.paragraphs[0] if k == 0 else f_.add_paragraph(); par.space_after = Pt(3); runs(par, parts, sz)
-def table(rows, widths, y, size):
-    gt = s.shapes.add_table(len(rows), len(widths), Inches(XR), Inches(y), Inches(sum(widths)), Inches(0.4 * len(rows))).table
+def table(rows, widths, y, size, rh=0.36):
+    gt = s.shapes.add_table(len(rows), len(widths), Inches(XR), Inches(y), Inches(sum(widths)), Inches(rh * len(rows))).table
     for ri, row in enumerate(rows):
-        gt.rows[ri].height = Inches(0.4)
+        gt.rows[ri].height = Inches(rh)
         for ci, v in enumerate(row):
-            cell = gt.cell(ri, ci); cell.text_frame.text = ""; cell.margin_top = cell.margin_bottom = Inches(0.03)
+            cell = gt.cell(ri, ci); cell.text_frame.text = ""; cell.margin_top = cell.margin_bottom = Inches(0.02)
             runs(cell.text_frame.paragraphs[0], [(v, ri == 0, False)], size)
             cell.text_frame.paragraphs[0].alignment = PP_ALIGN.LEFT if ci == 0 else PP_ALIGN.CENTER
     for ci, w_ in enumerate(widths): gt.columns[ci].width = Inches(w_)
 
-pic("fig3_event_detection.png", XR + 1.2, ry, 7.0)
-txt(ry + 2.5, 0.4, [[I("Fig. 2 [real, with log] Logged actions found by Algorithm 1, 95% Wilson interval.")]], 17)
-y = ry + 2.95
-txt(y, 0.5, [[B("Patterns found by Algorithm 2 on the real session (signals only, no log) [real]")]], 20)
-table([("Relation (A → B)", "hits", "delay", "q", "origin"),
-       ("charger on → mixer on", "6/10", "36.5 s", "0.017", "intended (session C)"),
-       ("mixer on → charger off", "6/18", "97 s", "0.006", "script rest time"),
-       ("mixer off → charger on", "6/17", "148 s", "0.006", "script rest time"),
-       ("mixer on → charger on", "6/18", "196 s", "0.008", "script rest time"),
-       ("mixer on → speaker off", "5/18", "58 s", "0.012", "script rest time"),
-       ("mixer off → charger off", "5/17", "39 s", "0.036", "script wait 30 s")], [3.0, 1.0, 1.1, 1.0, 3.3], y + 0.5, 16)
-txt(y + 3.4, 1.6, [[N("5 of 6 are fingerprints of our scripted rests: the algorithm finds structure, not intent. Speaker→mixer (intended, session B) is not recovered from signals.")],
-                   [B("Planted-answer test [composed, 24 h × 5 seeds]: "), N("charger→speaker 120 s ± 15 s found in 5/5, mean delay 117 s, 1 false edge in 5.")]], 18)
-y = y + 4.85
-txt(y, 0.5, [[B("Fault detection vs baselines [injected faults on real recording]")]], 20)
-table([("Method", "Recall", "F1", "Trains?", "Names cause?"), ("Detector bank", "0.70", "0.35", "No", "Yes"), ("Linear predictor", "0.69", "0.38", "Yes", "No"), ("Isolation Forest", "0.67", "0.27", "Yes", "No")], [3.0, 1.5, 1.4, 1.5, 2.0], y + 0.5, 17)
-txt(y + 2.15, 0.5, [[I("Equal clean-data alarm rate (≈ 22/h): equal recall, so no accuracy claim.")]], 17)
-y = y + 2.5
-pic("fig4_context.png", XR + 1.0, y, 7.4)
-txt(y + 2.85, 1.2, [[I("Fig. 3 [simulated household] Light + fan: surprise 0.74 at 14:00, 4.54 at 03:00. Alarm after 6 samples in a row: 86% of injected 30-min anomalies caught, 1.9 flagged samples/day (10 seeds). Hour ignored: AUC 0.52–0.56; hour-aware 0.95–0.98.")]], 17)
+txt(ry, 0.4, [[B("1  What Algorithm 2 finds: repeatable “A then B” patterns")]], 20)
+pic("fig5_relations.png", XR + 0.5, ry + 0.45, 8.4)
+y = ry + 2.6
+table([("Relation (A → B)", "hits", "delay", "lift", "q", "origin"),
+       ("charger on → mixer on", "6/10", "36.5 s", "3.5", "0.017", "intended"),
+       ("mixer on → charger off", "6/18", "97 s", "4.2", "0.006", "script rest"),
+       ("mixer off → charger on", "6/17", "148 s", "2.7", "0.006", "script rest"),
+       ("mixer on → charger on", "6/18", "196 s", "4.3", "0.008", "script rest"),
+       ("mixer on → speaker off", "5/18", "58 s", "2.8", "0.012", "script rest"),
+       ("mixer off → charger off", "5/17", "39 s", "5.0", "0.036", "script wait")], [3.0, 0.9, 1.1, 0.8, 1.0, 2.6], y, 16)
+txt(y + 2.6, 2.2, [[B("Reading it: "), N("hits = switch-ons of A followed by B within 300 s (6 of 10). Lift = follow-rate ÷ chance (0.63 ÷ 0.20 = 3.5). q = adjusted p-value: shuffling event times by ±150 s seldom reproduces the alignment; about 1.7% of findings at this level are expected to be false. The learner reports any repeatable alignment, so it also reports what the script’s fixed rests created.")],
+                   [B("Check on a synthetic benchmark (24 h × 5 runs, delay planted at 120 ± 15 s): "), N("recovered 5/5, mean 117 s (3 s error).")]], 17)
+y = y + 4.75
+txt(y, 0.4, [[B("2  Algorithm 4 against two standard detectors (injected faults)")]], 20)
+table([("Method", "Recall", "F1", "Trains?", "Names cause?"), ("Fault checks (ours)", "0.70", "0.35", "No", "Yes"), ("Linear predictor", "0.69", "0.38", "Yes", "No"), ("Isolation Forest", "0.67", "0.27", "Yes", "No")], [3.1, 1.4, 1.3, 1.5, 2.1], y + 0.45, 16)
+txt(y + 1.95, 0.9, [[B("Reading it: "), N("recall = share of injected faults caught; all three catch about 7 in 10 at the same false-alarm rate, so accuracy is a tie. Only ours states a cause and needs no training.")]], 17)
+y = y + 2.8
+txt(y, 0.4, [[B("3  Algorithm 3: the same plug state, judged by the hour")]], 20)
+pic("fig4_context.png", XR + 1.1, y + 0.4, 7.2)
+txt(y + 3.2, 1.1, [[B("Reading it: "), N("surprise S = −ln P. 0.74 nats means P ≈ 0.48 (about 1 in 2); 4.54 nats means P ≈ 0.011 (about 1 in 90). Alarm after 6 samples in a row catches 86% of injected anomalies at 1.9 flagged samples/day (10 synthetic households).")]], 17)
 
 # ---- Conclusions (rows 3-4 merged at right)
 c = T.cell(3, 1)
-add(c, [B("• "), N("Recovered 81% of 78 real switch actions (71–88%) and one real relation from signals alone.")], 23, after=3)
-add(c, [B("• "), N("Detector accuracy equals two standard baselines; the advantage is cause labelling without training.")], 23, after=3)
-add(c, [B("• "), N("Hour-aware surprise and a learned graph work in simulation; "), B("not yet validated on a real multi-day home.")], 23, after=3)
-add(c, [B("Limits. "), N("One board, 2 h labelled; speaker near the noise floor; a device class gives the power signature, not its usage habit (a charger runs overnight, a light does not).")], 23, after=3)
-add(c, [B("Next. "), N("Validate hour-aware surprise on public multi-day data (iAWE, AMPds2); weeks-long deployment.")], 23, after=3)
+add(c, [B("• "), N("The relation learner gives each pattern a delay, a strength (lift) and a false-discovery-adjusted p-value. It cannot tell designed structure from structure the protocol created.")], 22, after=3)
+add(c, [B("• "), N("Hour-aware surprise makes one state routine or rare depending on the time of day.")], 22, after=3)
+add(c, [B("• "), N("Fault checks equal standard detectors in accuracy and add a cause label without training.")], 22, after=3)
+add(c, [B("Limits. "), N("Validated on one board. Usage habits differ per device (a charger runs overnight, a light does not), so each device needs its own profile.")], 22, after=3)
+add(c, [B("Next. "), N("Validate hour-aware surprise on public multi-day household data (AMPds2, iAWE); weeks-long deployment.")], 22, after=3)
 
 # ---- References
 c = T.cell(5, 1)

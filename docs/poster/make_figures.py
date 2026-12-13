@@ -34,16 +34,6 @@ ax.plot([], [], color=GRN, ls="--", label="logged ON"); ax.plot([], [], color=RE
 ax.set_ylabel("Power, W"); ax.set_xlabel("Time, IST"); ax.legend(frameon=False, fontsize=14, loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=3)
 import matplotlib.dates as mdates; ax.xaxis.set_major_locator(mdates.MinuteLocator(interval=1, tz=w.t.dt.tz)); ax.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M', tz=w.t.dt.tz)); fig.savefig(f"{OUT}/fig2_mixer_trace.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
-# ---- Fig 3: event detection with Wilson CI
-def wil(k, n, z=1.96):
-    p = k / n; dd = 1 + z * z / n; c = (p + z * z / (2 * n)) / dd; h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / dd; return p, c - h, c + h
-rows = [("All plugs", 63, 78), ("Charger", 17, 18), ("Mixer", 33, 38), ("Speaker", 15, 22)]
-fig, ax = plt.subplots(figsize=(9.6, 3.2))
-for i, (nme, k, n) in enumerate(rows):
-    p, lo, hi = wil(k, n); ax.barh(i, p, color=BLUE if i == 0 else "#7fa8d6"); ax.errorbar(p, i, xerr=[[p - lo], [hi - p]], color="k", capsize=5, lw=2)
-    ax.text(1.02, i, f"{k}/{n}", va="center", fontsize=16)
-ax.set_yticks(range(4)); ax.set_yticklabels([r[0] for r in rows]); ax.invert_yaxis(); ax.set_xlim(0, 1.18); ax.set_xticks([0, .25, .5, .75, 1])
-ax.set_xlabel("Fraction of logged actions found (95% interval)"); fig.savefig(f"{OUT}/fig3_event_detection.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
 # ---- Fig 4: time context (simulated household)
 h, s = cx.simulate_household(28, seed=7); m = cx.ContextModel(3, bandwidth_h=1.0).fit(h, s)
@@ -55,4 +45,18 @@ a1.set_xlabel("Hour of day"); a1.set_xticks([0, 6, 12, 18, 24]); a1.set_title("P
 c = np.array([[1, 1, 0]]); S = [float(m.surprise([x], c)[0]) for x in hrs]
 a2.plot(hrs, S, color=RED, lw=2.5); a2.set_xlabel("Hour of day"); a2.set_ylabel("Surprise, nats"); a2.set_title("light + fan", fontsize=15); a2.set_xticks([0, 6, 12, 18, 24])
 fig.tight_layout(); fig.savefig(f"{OUT}/fig4_context.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+# ---- Fig 5: relation graph (real session, signals only)
+fig, ax = plt.subplots(figsize=(9.6, 3.0)); ax.axis("off"); ax.set_xlim(0, 10); ax.set_ylim(0, 3.2)
+pos = {"charger": (1.3, 1.6), "mixer": (5.0, 1.6), "speaker": (8.7, 1.6)}
+for n_, (x, y) in pos.items():
+    ax.add_patch(FancyBboxPatch((x - .8, y - .45), 1.6, .9, boxstyle="round,pad=0.05", fc="#eaf1fb", ec=BLUE, lw=2.2)); ax.text(x, y, n_, ha="center", va="center", fontsize=18)
+def edge(a, b, rad, txt, solid, ty):
+    ax.annotate("", pos[b], pos[a], arrowprops=dict(arrowstyle="-|>", lw=3.2 if solid else 1.6, color=BLUE if solid else GREY, ls="-" if solid else "--", connectionstyle=f"arc3,rad={rad}", shrinkA=36, shrinkB=36))
+    ax.text((pos[a][0] + pos[b][0]) / 2, ty, txt, ha="center", fontsize=14.5, color=BLUE if solid else GREY, fontweight="bold" if solid else "normal")
+edge("charger", "mixer", -0.35, "on→on  36.5 s  (intended)", True, 2.55)
+edge("mixer", "charger", -0.35, "script rests: 39–196 s", False, 0.35)
+edge("mixer", "speaker", 0.30, "on→off  58 s  (script)", False, 2.25)
+ax.text(5.0, 0.02, "solid = pattern the experiment was designed to contain;  dashed = repeatable alignment created by the script's rests", ha="center", fontsize=13, style="italic")
+fig.savefig(f"{OUT}/fig5_relations.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 print("ok", [f for f in os.listdir(OUT) if f.endswith(".png")])
