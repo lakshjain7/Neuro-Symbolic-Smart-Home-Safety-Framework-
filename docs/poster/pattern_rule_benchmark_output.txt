@@ -1,0 +1,3 @@
+learned edges (A -> B, follow probability p): [('tv', 'fan', 0.23), ('kettle', 'mixer', 0.87), ('laptop', 'charger', 0.59), ('speaker', 'kettle', 0.09)]
+k_min=1: alarms 18 over 7 days; missing followers caught 6/12; alarms not tied to an injected case 12 (1.7/day)
+k_min=2: alarms 10 over 7 days; missing followers caught 5/12; alarms not tied to an injected case 5 (0.7/day)

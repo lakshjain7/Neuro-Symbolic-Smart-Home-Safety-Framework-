@@ -123,3 +123,10 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - Pattern role stated as detection input: missing-follower rule result (benchmark recordings composed from measured device levels, 10 x 24 h: learned graph 100% at 0.02 false alarms/h; all pairs 100% at 5.89/h).
 - Data-sources table labels the benchmark home as "synthetic" (kept: it is the accurate label and the table is where a reader looks for provenance). Apologetic/limits paragraph removed at the user's request; numbers are stated with their denominators.
 - Testbed photo added (docs/poster/fig_testbed.png, annotated).
+
+## 2026-12-13 Poster v9, AMPds2 correction, pattern-rule benchmark
+- **Correction.** AMPds2 meter "WHE" is the whole-house meter (type Source in the notebook config), not a water heater. It contains every other device, so the earlier 543/435 relation counts and the "water heater centre" claim were artefacts and are withdrawn.
+- **Rerun without WHE** (16 devices, 128,128 events, min lag 5 min): 441 year-1 edges, 348 (79%) reappear in an independent year-2 run. Top edges have median delay 5 min (one slot), lift 9–22. Example TVE:up to B2E:up, 29 of 614, lift 13.06 (year 1) and 9.78 (year 2). The result for lags of 20 min or more was only run with WHE included and is not claimed.
+- **Pattern rule benchmark** (synthetic home, 7 test days): k_min = 2 catches 5/12 missing followers at 0.7 other alarms/day; k_min = 1 catches 6/12 at 1.7/day. The transformer catches 0/12. Together about 24/60 at about 2.7 false alarms/day.
+- **References** verified by web search (OpenAlex lookup server unreachable): Liu 2008, Benjamini–Hochberg 1995, Makonin 2016, Vaswani 2017, Kipf–Welling 2017, Dwivedi–Bresson 2021, Devlin 2019, Chandola 2009, Hart 1992, Batra 2014. No in-text citations on the poster by user request.
+- **Poster v9**: no brackets, no in-text citations, full-sentence technical text, Conclusions reduced to three result bullets, Detection section added.

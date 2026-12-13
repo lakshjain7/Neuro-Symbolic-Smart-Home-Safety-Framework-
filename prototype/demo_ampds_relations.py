@@ -6,7 +6,7 @@ from nsg import relations
 st = pd.read_csv(sys.argv[1]); dv = pd.read_csv(sys.argv[2]).set_index("device")
 st["time"] = pd.to_datetime(st.unix_ts, unit="s", utc=True)
 st = st.set_index("time").drop(columns="unix_ts")
-keep = [d for d in st.columns if 0.01 < dv.loc[d, "fraction_on"] < 0.9]   # drop never-on / always-on
+keep = [d for d in st.columns if d != "WHE" and 0.01 < dv.loc[d, "fraction_on"] < 0.9]   # WHE = whole-house meter: it is the sum of the others, so it is excluded; drop never-on / always-on
 rows = []
 for d in keep:
     x = st[d].values; ch = np.flatnonzero(np.diff(x) != 0) + 1
