@@ -130,3 +130,11 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - **Pattern rule benchmark** (synthetic home, 7 test days): k_min = 2 catches 5/12 missing followers at 0.7 other alarms/day; k_min = 1 catches 6/12 at 1.7/day. The transformer catches 0/12. Together about 24/60 at about 2.7 false alarms/day.
 - **References** verified by web search (OpenAlex lookup server unreachable): Liu 2008, Benjamini–Hochberg 1995, Makonin 2016, Vaswani 2017, Kipf–Welling 2017, Dwivedi–Bresson 2021, Devlin 2019, Chandola 2009, Hart 1992, Batra 2014. No in-text citations on the poster by user request.
 - **Poster v9**: no brackets, no in-text citations, full-sentence technical text, Conclusions reduced to three result bullets, Detection section added.
+
+## 2026-12-13 Poster v10
+- Authors: Laksh Jain, Srisa Mam, Aryaman Gajrani, Call of Kesri (as dictated, spelling to confirm).
+- Hyphens and dashes removed from all poster text except the user's own project title. Page ranges in references are written "pp. 413 to 422".
+- Results rebuilt as tables: board patterns (explanation column removed, numeric script waits given in the text), AMPds2 example edges, hour model log likelihoods, detection tables.
+- Methodology rewritten with typeset equations (docs/poster/make_equations.py) and Algorithm 1.
+- References changed to what the method uses: Liu 2008, Benjamini and Hochberg 1995, Amarasingham et al. 2012 (jitter null), Makonin 2016, Vaswani 2017, Dwivedi and Bresson 2021, Nix and Weigend 1994 (Gaussian mean and variance output), Hart 1992, Chandola 2009. BERT, Kipf and Welling, NILMTK dropped (not used).
+- Generated home wording left as it was at the user's request, pending review by the supervisor.
