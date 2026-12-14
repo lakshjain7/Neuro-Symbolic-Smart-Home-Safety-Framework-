@@ -144,3 +144,8 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - Mean log likelihood per hidden slot (all / changed slots): hour only -0.344 / -0.894; own previous state -0.1145 / -2.145; previous state and hour -0.1097 / -2.005; transformer own history -0.1055 / -1.923; transformer learned edges -0.1036 / -1.903; transformer all devices -0.1024 / -1.897. n changed = 15941.
 - Reading: other devices and the hour add a small gain over own history (about 0.003 per slot, 0.03 per changed slot). Single seed, no interval. Learned edges give no gain over all devices.
 - Header: department set to Information Technology and title block centred over the body.
+
+## 2026-12-14 Poster v11: interpretation, conclusions, references
+- Results paragraphs now say what each number means (lift, q, log likelihood as probability, why each detector wins or misses).
+- Conclusions rewritten as inferences from the experiments (recoverable dependencies, hour informative per device, complementary detectors, circuit coupling) with no number lists. The AMPds2 transformer result (docs/poster/ampds_transformer_output.txt) is not on the poster yet.
+- References limited to what the work uses, with more energy specific entries: Hart 1992, Himeur et al. 2021 (Applied Energy 287, 116601, verified), Jakkula and Cook 2008 (Methods Inf. Med. 47(1) 70 to 75, verified), Makonin 2016, Liu 2008, Benjamini and Hochberg 1995, Amarasingham 2012, Nix and Weigend 1994, Vaswani 2017, Dwivedi and Bresson 2021. Chandola survey dropped as generic.
