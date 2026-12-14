@@ -149,3 +149,8 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - Results paragraphs now say what each number means (lift, q, log likelihood as probability, why each detector wins or misses).
 - Conclusions rewritten as inferences from the experiments (recoverable dependencies, hour informative per device, complementary detectors, circuit coupling) with no number lists. The AMPds2 transformer result (docs/poster/ampds_transformer_output.txt) is not on the poster yet.
 - References limited to what the work uses, with more energy specific entries: Hart 1992, Himeur et al. 2021 (Applied Energy 287, 116601, verified), Jakkula and Cook 2008 (Methods Inf. Med. 47(1) 70 to 75, verified), Makonin 2016, Liu 2008, Benjamini and Hochberg 1995, Amarasingham 2012, Nix and Weigend 1994, Vaswani 2017, Dwivedi and Bresson 2021. Chandola survey dropped as generic.
+
+## 2026-12-14 poster v13: 24 x 36 in, readable Results
+- The organisers' size is 2 ft x 3 ft. The 22.84 x 32.68 in template is rescaled at the end of build_poster.py (x by 1.051, y by 1.102, fonts by 1.051, pictures keep their aspect ratio).
+- Results rewritten as bulleted blocks with column definitions (A events, B followed A, lift, lift year 1/2, q year 2), device codes replaced by names, the whole house meter no longer mentioned, the resolution limit set on its own line, and the hour of day section now states its purpose and what 13% / 11% / 10% mean (uniform guess over 16 states is 6%).
+- Added an Aim paragraph to the Introduction, removed the asterisks from two headings, removed the "New here" line from Algorithm 1. Conclusions set to 15.5 pt to give Results room.
