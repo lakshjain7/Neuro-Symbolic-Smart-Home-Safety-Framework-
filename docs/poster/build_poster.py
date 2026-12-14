@@ -42,8 +42,11 @@ def settext(par, txt, size=None):
     if size: rs[0].font.size = Pt(size)
 settext(paras[0], "Context-Aware Anomaly Detection and Device Localisation in Smart Homes using a Neuro-Symbolic Spatio-Temporal Graph Transformer", 30)
 settext(paras[1], "Laksh Jain, A. Sirisha, Aryaman Gajrani and Gaurav Kesari", 24)
-settext(paras[2], "Department of ______, Chaitanya Bharathi Institute of Technology", 20)
+settext(paras[2], "Department of Information Technology, Chaitanya Bharathi Institute of Technology", 20)
 for p_ in paras[3:]: p_._p.getparent().remove(p_._p)
+for p_ in paras[:3]: p_.alignment = PP_ALIGN.CENTER
+_t12 = tables["Table 12"]; _t13 = tables["Table 13"]                    # centre the title block over the poster body
+_t12.left = Emu(int(_t13.left + _t13.width / 2 - _t12.width / 2))
 
 T = tables["Table 13"].table
 from pptx.enum.text import MSO_ANCHOR

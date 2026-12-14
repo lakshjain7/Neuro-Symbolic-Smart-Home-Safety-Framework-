@@ -1,0 +1,20 @@
+devices ['B1E', 'B2E', 'BME', 'CDE', 'CWE', 'DNE', 'DWE', 'EBE', 'FGE', 'FRE', 'HPE', 'HTE', 'OFE', 'RSE', 'TVE', 'WOE'] steps 210240
+learned edges year 1: 441  device pairs connected: 88 of 120
+hour only (kernel)                 all slots  -0.3443   slots that changed   -0.894   (n changed 15941)
+own previous state                 all slots  -0.1145   slots that changed   -2.145   (n changed 15941)
+own previous state and hour        all slots  -0.1097   slots that changed   -2.005   (n changed 15941)
+transformer, own history only
+  epoch 1/3 masked-state NLL 0.1736
+  epoch 2/3 masked-state NLL 0.1081
+  epoch 3/3 masked-state NLL 0.1043
+transformer, own history only      all slots  -0.1055   slots that changed   -1.923   (n changed 15941)
+  (80 s)
+transformer, learned edges
+  epoch 1/3 masked-state NLL 0.1850
+  epoch 2/3 masked-state NLL 0.1093
+  epoch 3/3 masked-state NLL 0.1031
+transformer, learned edges         all slots  -0.1036   slots that changed   -1.903   (n changed 15941)
+  (134 s)
+transformer, all devices
+  epoch 1/3 masked-state NLL 0.1844
+  epoch 2/3 masked-state NLL 0.1086
