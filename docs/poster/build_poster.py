@@ -46,7 +46,7 @@ settext(paras[2], "Department of Information Technology, Chaitanya Bharathi Inst
 for p_ in paras[3:]: p_._p.getparent().remove(p_._p)
 for p_ in paras[:3]: p_.alignment = PP_ALIGN.CENTER
 _t12 = tables["Table 12"]; _t13 = tables["Table 13"]                    # centre the title block over the poster body
-_t12.left = Emu(int(_t13.left + _t13.width / 2 - _t12.width / 2))
+_t12.left = Emu(int(_t13.left + _t13.width / 2 - _t12.width / 2 + Inches(0.5)))
 
 T = tables["Table 13"].table
 from pptx.enum.text import MSO_ANCHOR
