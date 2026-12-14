@@ -18,3 +18,6 @@ transformer, learned edges         all slots  -0.1036   slots that changed   -1.
 transformer, all devices
   epoch 1/3 masked-state NLL 0.1844
   epoch 2/3 masked-state NLL 0.1086
+  epoch 3/3 masked-state NLL 0.1015
+transformer, all devices           all slots  -0.1024   slots that changed   -1.897   (n changed 15941)
+  (141 s)

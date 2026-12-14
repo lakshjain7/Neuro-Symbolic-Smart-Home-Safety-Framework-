@@ -138,3 +138,9 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - Methodology rewritten with typeset equations (docs/poster/make_equations.py) and Algorithm 1.
 - References changed to what the method uses: Liu 2008, Benjamini and Hochberg 1995, Amarasingham et al. 2012 (jitter null), Makonin 2016, Vaswani 2017, Dwivedi and Bresson 2021, Nix and Weigend 1994 (Gaussian mean and variance output), Hart 1992, Chandola 2009. BERT, Kipf and Welling, NILMTK dropped (not used).
 - Generated home wording left as it was at the user's request, pending review by the supervisor.
+
+## 2026-12-14 Graph transformer on real AMPds2 states
+- Task: hide the newest ON/OFF state of random devices (25%) and predict P(ON) from own 1 h history, other devices and the hour. Train year 1 (3 epochs, 40k samples each), test year 2 (all slots, same hidden slots for every method). 16 devices, WHE excluded. Learned year 1 edges connect 88 of 120 device pairs, so the edge mask is nearly dense.
+- Mean log likelihood per hidden slot (all / changed slots): hour only -0.344 / -0.894; own previous state -0.1145 / -2.145; previous state and hour -0.1097 / -2.005; transformer own history -0.1055 / -1.923; transformer learned edges -0.1036 / -1.903; transformer all devices -0.1024 / -1.897. n changed = 15941.
+- Reading: other devices and the hour add a small gain over own history (about 0.003 per slot, 0.03 per changed slot). Single seed, no interval. Learned edges give no gain over all devices.
+- Header: department set to Information Technology and title block centred over the body.
