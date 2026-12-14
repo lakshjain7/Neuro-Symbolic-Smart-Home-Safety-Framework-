@@ -187,21 +187,19 @@ BS = 17.2; TS = 16.5
 def bullets(y, items, sz=BS):
     return tbox(XR, y, RW, [[N("\u2022  "), B(t_[0]), N(t_[1])] for t_ in items], sz, after=3) + 0.06
 y = head(XR, ry, "\u25aa  Patterns on the measurement board")
-im = Image.open(os.path.join(HERE, "fig7_graph.png")); fw = 4.5; fh = fw * im.size[1] / im.size[0]
-s.shapes.add_picture(os.path.join(HERE, "fig7_graph.png"), Inches(XR + (RW - fw) / 2), Inches(y), width=Inches(fw)); y += fh + 0.05
-y = table([("A, then B", "B followed A", "median delay", "lift"),
-           ("charger on, mixer on", "6 of 10", "36.5 s", "3.5"),
-           ("mixer on, charger off", "6 of 18", "97 s", "4.2")], [3.7, 2.1, 2.2, 1.4], XR, y, TS, 0.36, hh=0.4) + 0.06
+im = Image.open(os.path.join(HERE, "fig8_trace.png")); fw = 9.0; fh = fw * im.size[1] / im.size[0]
+s.shapes.add_picture(os.path.join(HERE, "fig8_trace.png"), Inches(XR + (RW - fw) / 2), Inches(y), width=Inches(fw)); y += fh + 0.03
+y = tbox(XR, y, RW, [[I("Fig. 2 PZEM readings of three sessions, with the speaker socket voltage below.")]], 14, after=0) + 0.06
 y = bullets(y, [
- ("Meaning. ", "B followed A is how often B switched within 300 s of A. Lift divides this by the count after shuffling the B times, so a lift of 3.5 means the mixer follows the charger 3.5 times as often as random timing gives."),
- ("Result. ", "The learner recovered the 20 to 54 s wait of the sessions without being told. The voltage rose by 0.8 V and 1.0 V on the other sockets when the mixer switched off, as expected on a shared supply.")])
+ ("Meaning. ", "Of 10 charger switch ons, 6 were followed by the mixer within 300 s, with a median delay of 36.5 s. The lift of 3.5 divides this count by the count after shuffling the mixer times, so the mixer follows the charger 3.5 times as often as random timing gives."),
+ ("Result. ", "The learner recovered the 20 to 54 s wait of the sessions without being told. The voltage rose by 0.8 V on the charger socket and by 1.0 V on the speaker socket when the mixer stopped, as expected on a shared supply.")])
 
 y = head(XR, y, "\u25aa  Patterns in a real household (AMPds2)")
 y = table([("A, then B", "A events", "B followed A", "lift year 1", "lift year 2"),
            ("TV on, then south bedroom on", "614", "29", "13.06", "9.78"),
            ("TV off, then home office on", "614", "18", "18.65", "16.00")], [3.8, 1.1, 1.6, 1.4, 1.5], XR, y, TS, 0.36, hh=0.4) + 0.06
 y = bullets(y, [
- ("Meaning. ", "AMPds2 is a public record of one house with 16 appliance circuits metered for two years. Lift year 1 is measured on the first year and lift year 2 on the second year alone."),
+ ("Meaning. ", "AMPds2 records one house with 16 appliance circuits for two years. Lift year 1 is measured on year 1 and lift year 2 on year 2 alone."),
  ("Result. ", "Of 441 patterns found in year 1, 348, which is 79%, were found again in year 2, so most are stable habits and not chance. The 5 minute slots set the shortest delay that can be measured.")])
 
 y = head(XR, y, "\u25aa  Hour of day in the same household")
@@ -222,7 +220,7 @@ tb_ = table([("Method", "caught", "F1"), ("Physical rules", "70%", "0.35"), ("Li
 y = max(ta, tb_) + 0.06
 y = bullets(y, [
  ("Result. ", "We added 12 each of wrong hour use, data spikes, stuck voltage, slow drift and a missing follower. The graph transformer found 19 of 60, whereas a z score that ignores the other devices and the hour found 12. The gain is wrong hour use, 8 of 12 against none, because such readings are normal at another time."),
- ("Board. ", "Only the physical rules also state the cause. F1 balances real alarms against faults found.")])
+ ("Board. ", "Only the physical rules state the cause. F1 balances alarms and faults found.")])
 print("results bottom", round(y, 2), "limit", round(Y[3], 2))
 
 from pptx.enum.shapes import MSO_CONNECTOR

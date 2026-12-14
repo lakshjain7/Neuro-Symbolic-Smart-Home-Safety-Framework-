@@ -167,3 +167,7 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 ## 2026-12-14 poster v16: 18 pt minimum body text
 - Build sizes x 1.05 give printed sizes: Results, Methodology, Conclusion 18.1 pt, tables 17.3 pt, References 17.3 pt, Introduction 18.9 pt, Abstract 27 pt.
 - Cut to fit: Results tables reduced to 2 rows (board, AMPds2), q columns removed, hour figure shows the TV and the fridge only, Detection text halved, Methodology reduced to the equations and one or two sentences each, Data Acquisition table reduced to 2 columns (15.8 pt), the two figures redrawn with larger labels.
+
+## 2026-12-14 poster v17: real PZEM trace figure
+- Added docs/poster/fig8_trace.png (make_trace_figure.py): measured power of the charger and mixer sockets and the speaker socket voltage, 12 Dec 2026 14:47 to 14:58 IST, three charger then mixer sessions. Replaces the schematic graph figure (fig7) and the board table in Results section 1; the numbers (6 of 10, 36.5 s, lift 3.5) are now in the text.
+- Logged action times are not drawn on the trace because the ThingSpeak timestamps lag the action log by tens of seconds.
