@@ -171,3 +171,7 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 ## 2026-12-14 poster v17: real PZEM trace figure
 - Added docs/poster/fig8_trace.png (make_trace_figure.py): measured power of the charger and mixer sockets and the speaker socket voltage, 12 Dec 2026 14:47 to 14:58 IST, three charger then mixer sessions. Replaces the schematic graph figure (fig7) and the board table in Results section 1; the numbers (6 of 10, 36.5 s, lift 3.5) are now in the text.
 - Logged action times are not drawn on the trace because the ThingSpeak timestamps lag the action log by tens of seconds.
+
+## 2026-12-14 poster v18
+- Results section 1 text now explains the PZEM graph (order of steps, voltage dip) and keeps the learned numbers in a separate bullet, instead of repeating the removed table's explanation.
+- Methodology text raised to 18.5 pt build size (19.4 pt printed).

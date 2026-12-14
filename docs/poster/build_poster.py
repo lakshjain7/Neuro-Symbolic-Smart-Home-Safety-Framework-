@@ -143,7 +143,7 @@ def table(rows, widths, x, y, size, rh=0.3, first_left=True, hh=None):
     return y + (hh if hh else rh) + rh * (len(rows) - 1)
 
 # ======================= Methodology: two columns, each item is text, an equation or a boxed algorithm =======================
-MX, MY = XL - 0.1, Y[4] + 0.7; CWm = 4.6; MS = 17.2
+MX, MY = XL - 0.1, Y[4] + 0.7; CWm = 4.6; MS = 18.5
 def flow(x, y, items):
     for it in items:
         kind = it[0]
@@ -191,8 +191,8 @@ im = Image.open(os.path.join(HERE, "fig8_trace.png")); fw = 9.0; fh = fw * im.si
 s.shapes.add_picture(os.path.join(HERE, "fig8_trace.png"), Inches(XR + (RW - fw) / 2), Inches(y), width=Inches(fw)); y += fh + 0.03
 y = tbox(XR, y, RW, [[I("Fig. 2 PZEM readings of three sessions, with the speaker socket voltage below.")]], 14, after=0) + 0.06
 y = bullets(y, [
- ("Meaning. ", "Of 10 charger switch ons, 6 were followed by the mixer within 300 s, with a median delay of 36.5 s. The lift of 3.5 divides this count by the count after shuffling the mixer times, so the mixer follows the charger 3.5 times as often as random timing gives."),
- ("Result. ", "The learner recovered the 20 to 54 s wait of the sessions without being told. The voltage rose by 0.8 V on the charger socket and by 1.0 V on the speaker socket when the mixer stopped, as expected on a shared supply.")])
+ ("Graph. ", "Each time the charger switches on, the mixer switches on 20 to 54 s later, as the sessions were built to do. The speaker socket voltage drops by about 2 V while the mixer runs and returns when it stops."),
+ ("Learned pattern. ", "Over all 10 sessions the learner found the mixer starting within 300 s after the charger 6 times, with a median delay of 36.5 s. The lift of 3.5 means this is 3.5 times as often as random timing gives, and the voltage rise of 0.8 V and 1.0 V on the other sockets when the mixer stopped fits a shared supply.")])
 
 y = head(XR, y, "\u25aa  Patterns in a real household (AMPds2)")
 y = table([("A, then B", "A events", "B followed A", "lift year 1", "lift year 2"),
