@@ -52,13 +52,13 @@ T = tables["Table 13"].table
 for _r in T.rows:
     for _c in _r.cells:
         for _p in _c.text_frame.paragraphs:
-            for _x in _p.runs: _x.text = _x.text.replace(" *", "").replace("*", "")
+            for _x in _p.runs: _x.text = _x.text.replace(" *", "").replace("*", "").replace("Conclusions", "Conclusion")
 from pptx.enum.text import MSO_ANCHOR
 for r_ in T.rows:                                # drop the template's hidden empty paragraphs; anchor text at the top
     for c_ in r_.cells:
         for p_ in list(c_.text_frame.paragraphs)[1:]: p_._p.getparent().remove(p_._p)
         c_.vertical_anchor = MSO_ANCHOR.TOP
-for _i, _d in ((2, 3.5), (3, -3.9), (4, 2.2), (5, 1.5)): T.rows[_i].height = Emu(T.rows[_i].height + Inches(_d))
+for _i, _d in ((2, 3.7), (3, -3.7), (4, 2.2), (5, 1.1)): T.rows[_i].height = Emu(T.rows[_i].height + Inches(_d))
 L = Emu(tables["Table 13"].left).inches; TOP = Emu(tables["Table 13"].top).inches
 CW = 10.1; PIC_W = 9.4
 def pic(name, x_in, y_in, w=PIC_W): return s.shapes.add_picture(os.path.join(HERE, name), Inches(x_in), Inches(y_in), width=Inches(w))
@@ -186,56 +186,61 @@ print("methodology bottoms", round(yl, 2), round(yr, 2), "limit", round(Y[4] + (
 
 # ======================= Results =======================
 RW = 9.4; ry = Y[0] + 0.62
-BS = 12.5
+BS = 11.5
 def bullets(y, items, sz=BS):
     return tbox(XR, y, RW, [[N("\u2022  " + t_)] if isinstance(t_, str) else [N("\u2022  "), B(t_[0]), N(t_[1])] for t_ in items], sz, after=3) + 0.1
 y = head(XR, ry, "\u25aa  Patterns on the measurement board")
-im = Image.open(os.path.join(HERE, "fig7_graph.png")); fw = 3.6; fh = fw * im.size[1] / im.size[0]
+im = Image.open(os.path.join(HERE, "fig7_graph.png")); fw = 3.0; fh = fw * im.size[1] / im.size[0]
 s.shapes.add_picture(os.path.join(HERE, "fig7_graph.png"), Inches(XR + (RW - fw) / 2), Inches(y), width=Inches(fw)); y += fh + 0.06
 y = table([("A, then B", "B followed A", "median delay", "lift", "q"),
            ("charger on, mixer on", "6 of 10", "36.5 s", "3.5", "0.017"),
            ("mixer on, charger off", "6 of 18", "97 s", "4.2", "0.006"),
            ("mixer off, charger on", "6 of 17", "148 s", "2.7", "0.006"),
-           ("mixer on, speaker off", "5 of 18", "58 s", "2.8", "0.012")], [3.4, 1.7, 1.7, 1.3, 1.3], XR, y, 12, 0.27) + 0.08
+           ("mixer on, speaker off", "5 of 18", "58 s", "2.8", "0.012")], [3.4, 1.7, 1.7, 1.3, 1.3], XR, y, 12, 0.24) + 0.08
 y = bullets(y, [
- ("Columns. ", "B followed A counts the A events that had a B event within 300 s, lift divides this count by the count after shuffling the B times, and q is the p value corrected for the number of device pairs tested. A lift of 3.5 means the mixer starts 3.5 times as often after the charger as random timing gives."),
- ("Interpretation. ", "The timed sessions switched the mixer on 20 to 54 s after the charger and the recovered median of 36.5 s lies in this range. When the mixer switches off, the voltage rises by 0.8 V on the charger socket and by 1.0 V on the speaker socket, which agrees with a shared supply.")])
+ ("Table. ", "B followed A is the number of times B switched within 300 s of A out of all switchings of A, so the mixer started after 6 of the 10 times the charger was switched on. Lift is this count divided by the average count after the times of B were shifted randomly 2000 times, so a lift of 3.5 means the mixer starts 3.5 times as often after the charger as random timing gives. The q value is the corrected probability that random timing alone gives so strong a pattern, and values below 0.05 are taken as real."),
+ ("Result. ", "The sessions switched the mixer on 20 to 54 s after the charger, and the learner recovered a median delay of 36.5 s without being told this. When the mixer switched off, the voltage rose by 0.8 V on the charger socket and by 1.0 V on the speaker socket, as expected on a shared supply, where removing a load raises the voltage of every socket.")])
 
 y = head(XR, y, "\u25aa  Patterns in a real household (AMPds2)")
 y = table([("A, then B", "A events", "B followed A", "lift year 1", "lift year 2", "q year 2"),
            ("TV on, then south bedroom on", "614", "29", "13.06", "9.78", "0.0087"),
            ("TV on, then fridge on", "614", "73", "8.77", "10.78", "0.0087"),
            ("south bedroom off, then fridge on", "2025", "285", "10.41", "10.75", "0.0087"),
-           ("TV off, then home office on", "614", "18", "18.65", "16.00", "0.0087")], [3.3, 0.95, 1.25, 1.2, 1.2, 1.5], XR, y, 12, 0.27, hh=0.4) + 0.08
+           ("TV off, then home office on", "614", "18", "18.65", "16.00", "0.0087")], [3.3, 0.95, 1.25, 1.2, 1.2, 1.5], XR, y, 12, 0.24, hh=0.38) + 0.08
 y = bullets(y, [
- ("Data. ", "AMPds2 is a public record of one house in British Columbia with 16 appliance circuits metered for two years, which gives 128,128 ON and OFF switching events in 5 minute slots."),
- ("Columns. ", "A events is how often the first device changed state. Lift year 1 is the lift on the year used for learning, lift year 2 is the lift of the same pair on the independent second year, and q year 2 is the corrected p value of that year."),
- ("Interpretation. ", "The learner found 441 patterns in year 1 and 348 of them (79%) were found again in year 2, so most of the structure is a stable property of the household and not chance. For example, the south bedroom circuit switched on after 29 of the 614 TV switch ons, 13 times as often as shuffled timing gives."),
- ("Resolution. ", "The 5 minute slot is the shortest delay that can be measured, and the strongest patterns lie at this limit.")])
+ ("Data. ", "AMPds2 is a public record of one house in British Columbia, Canada, with 16 appliance circuits metered for two years, which gives 128,128 ON and OFF switching events in 5 minute slots."),
+ ("Table. ", "A events is the number of times the first device switched, and B followed A is how many of these were followed by the second device. Lift year 1 comes from the learner run on the first year, and lift year 2 comes from running it again on the second year alone, so similar values mean the pattern repeats. The q year 2 value is the corrected chance probability in year 2."),
+ ("Result. ", "The learner found 441 patterns in year 1, and 348 of them, which is 79%, appeared again in year 2, so most of the structure is a stable habit of the household and not chance. For example, the south bedroom circuit switched on after 29 of the 614 times the TV switched on, which is 13 times more often than random timing gives, and the second year gave 9.8."),
+ ("Resolution. ", "The meters are read in 5 minute slots, so the shortest delay that can be measured is 5 minutes, and the strongest patterns lie at this limit.")])
 
 y = head(XR, y, "\u25aa  Hour of day in the same household")
-y = bullets(y, [("Purpose. ", "The hour of day is part of the context the detector scores against, and this experiment tests whether knowing the hour predicts which devices are ON better than not knowing it.")])
-im = Image.open(os.path.join(HERE, "fig6_habits.png")); fw = 5.0; fh = fw * im.size[1] / im.size[0]
+y = bullets(y, [("Purpose. ", "The hour of day is part of the context a reading is judged against, so this test asks whether knowing the hour predicts which devices are ON better than ignoring it.")])
+im = Image.open(os.path.join(HERE, "fig6_habits.png")); fw = 4.7; fh = fw * im.size[1] / im.size[0]
 s.shapes.add_picture(os.path.join(HERE, "fig6_habits.png"), Inches(XR), Inches(y), width=Inches(fw))
 yt = table([("Predictor", "log likelihood"), ("ignores the hour", "\u22122.265"), ("fixed day and night", "\u22122.223"), ("smooth hour kernel", "\u22122.035")], [2.3, 1.95], XR + 5.15, y + 0.1, 12.5, 0.34)
 y = max(y + fh, yt) + 0.08
 y = bullets(y, [
- ("Curves. ", "Each curve is the fraction of year 1 in which a device was ON at that hour. The TV is ON in 70% of the 22:00 hours and almost never before 08:00, while the fridge compressor is ON about 35% of the time at every hour, so the hour is informative for the TV and not for the fridge."),
- ("Predictors. ", "The table scores the joint ON and OFF state of the four devices (16 states), learned on year 1 and tested on year 2, with one set of probabilities for all hours, one set for 06:00 to 22:00 and another for the night, or the hour model of the methodology in which neighbouring half hours share their counts. A log likelihood of \u22122.035 means the true state received on average exp(\u22122.035) = 13% probability, against 11% and 10% for the other two and 6% for a uniform guess, and a higher probability on normal states makes anomalous states stand out. The kernel gains 0.19 per slot over the fixed split because habits change gradually, whereas a hard boundary at 22:00 treats 21:59 and 22:01 as different.")])
+ ("Graphs. ", "Each curve is the fraction of year 1 in which a device was ON at that hour. The TV is ON in 70% of the 22:00 hours and almost never before 08:00, whereas the fridge is ON about 35% of the time at every hour because its compressor cycles all day, so the hour tells nothing about it."),
+ ("Table. ", "Each model predicts which of the 16 ON and OFF combinations of the four devices is present, learning on year 1 and scored on year 2. The first uses the same probabilities for all hours, the second one set for 06:00 to 22:00 and another for the night, and the third is our hour model, where neighbouring half hours share their counts. The score is the average log probability of the combination that occurred."),
+ ("Result. ", "A score of \u22122.035 means the combination that occurred received a probability of 13% on average, against 11% for the day and night split and 10% when the hour is ignored. A uniform guess would give 6%. More probability on normal behaviour makes an unusual combination stand out as an anomaly. The smooth model beats the split because habits change gradually, whereas the split treats 21:59 and 22:01 as different.")])
 
 y = head(XR, y, "\u25aa  Detection")
 ya = tbox(XR, y, 4.5, [[B("Generated home, 60 anomalies in 7 days")]], 13, after=0)
 yb = tbox(XR + 4.8, y, 4.6, [[B("Measurement board, 8 fault types")]], 13, after=0)
 y = ya + 0.02
-ta = table([("Method", "flagged of 60", "false alarms per day"), ("Graph transformer", "19", "2"), ("Per device z score", "12", "2"), ("Pattern rule", "5", "0.7"), ("Transformer and rule", "24", "2.7")], [1.9, 1.2, 1.4], XR, y, 12, 0.27, hh=0.45)
-tb_ = table([("Method", "faults caught", "F1"), ("Physical rules", "70%", "0.35"), ("Linear predictor", "69%", "0.38"), ("Isolation Forest", "67%", "0.27")], [2.0, 1.4, 1.2], XR + 4.8, y, 12, 0.27, hh=0.45)
+ta = table([("Method", "flagged of 60", "false alarms per day"), ("Graph transformer", "19", "2"), ("Per device z score", "12", "2"), ("Pattern rule", "5", "0.7"), ("Transformer and rule", "24", "2.7")], [1.9, 1.2, 1.4], XR, y, 12, 0.24, hh=0.4)
+tb_ = table([("Method", "faults caught", "F1"), ("Physical rules", "70%", "0.35"), ("Linear predictor", "69%", "0.38"), ("Isolation Forest", "67%", "0.27")], [2.0, 1.4, 1.2], XR + 4.8, y, 12, 0.24, hh=0.4)
 y = max(ta, tb_) + 0.08
 y = bullets(y, [
- "The generated home has 60 added anomalies, 12 of each of five types. At 2 false alarms per day the graph transformer flagged 19 and named the right device every time, against 12 and 6 for the per device z score. The gain comes from wrong hour use (8 of 12 against 0) and data spikes (11 of 12 against 6), which are plausible readings at another time of day.",
- "Frozen voltage and drift change a reading too little for the transformer to see, and a missing follower gives no unusual reading, only an absence. The pattern rule alone detects it (5 of 12), and together the two flag 24 of 60.",
- "On the board the three methods catch 67 to 70% of the faults, so the catch rate does not separate them, and only the physical rules state the cause. F1 combines the share of alarms that are true with the share of faults caught, and 0.27 to 0.38 reflects about 22 false alarms per hour."])
+ ("Setup. ", "We added 60 anomalies to the last 7 days of the generated home, 12 of each of five types: use at the wrong hour, a data spike, a stuck voltage, a slow drift and a missing follower, which is a device that normally switches on after another and did not."),
+ ("Comparison. ", "With the alarm rate fixed at 2 false alarms per day, the graph transformer flagged 19 of the 60 anomalies and pointed to the correct device each time, whereas a per device z score, which compares each reading only with that device's own average, flagged 12 of 60 and found the device 6 times. The gain lies in wrong hour use, found in 8 of 12 cases against none, and in spikes, 11 of 12 against 6, because such readings are normal values at some other time and only a model that knows the hour and the other devices sees them as out of place."),
+ ("Limits. ", "The transformer missed the stuck voltage, the drift and the missing follower, which change a reading too little or give no unusual reading. The pattern rule finds the missing follower in 5 of 12 cases, and together the two flag 24 of 60."),
+ ("Measurement board. ", "We added 8 fault types to the board data. The three methods caught between 67% and 70% of the faults, so the catch rate does not separate them, and only the physical rules also state the cause. F1 balances the share of alarms that were real against the share of faults caught, and 0.27 to 0.38 reflects about 22 false alarms per hour.")])
 print("results bottom", round(y, 2), "limit", round(Y[3], 2))
 
+from pptx.enum.shapes import MSO_CONNECTOR
+_ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(XR - 0.35), Inches(Y[3]), Inches(L + Emu(tables["Table 13"].width).inches), Inches(Y[3]))
+_ln.line.color.rgb = RGBColor(0, 0, 0); _ln.line.width = Pt(1.5)
 # ======================= Conclusions =======================
 c = T.cell(3, 1)
 for k_, txt_ in enumerate((
@@ -243,7 +248,7 @@ for k_, txt_ in enumerate((
  "Time of day is informative in a way that differs from device to device, so a model that smooths across neighbouring hours predicts a household better than a fixed day and night split. This supports scoring every reading against its hour and not against one global threshold.",
  "No single detector covers every anomaly type. The context model finds readings that are plausible at another time, the pattern rule finds missing followers that produce no unusual reading, and the physical rules identify meter faults and state their cause, so the three are complementary and together flag more than any one alone.",
  "Devices on one circuit are coupled through the shared supply, as the voltage rise on the neighbouring sockets when a load stopped shows, so the position of a device on the circuit is a legitimate part of its context.")):
-    add(c, [B("• "), N(txt_)], 15.5, after=6)
+    add(c, [B("• "), N(txt_)], 14.5, after=5)
 
 # ======================= References (IEEE style, page ranges written with the word to) =======================
 c = T.cell(5, 1)
@@ -259,7 +264,7 @@ REFS = (
  "A. Vaswani et al., “Attention is all you need,” in Proc. Adv. Neural Inf. Process. Syst. 30, 2017, pp. 5998 to 6008.",
  "V. P. Dwivedi and X. Bresson, “A generalization of transformer networks to graphs,” in AAAI Workshop on Deep Learning on Graphs, 2021.")
 for k, ref in enumerate(REFS, 1):
-    add(c, [N("[%d] %s" % (k, ref))], 16, after=5)
+    add(c, [N("[%d] %s" % (k, ref))], 15, after=4)
 # ======================= rescale the 22.84 x 32.68 in template to the required 24 x 36 in =======================
 W0, H0 = prs.slide_width, prs.slide_height
 prs.slide_width, prs.slide_height = Inches(24), Inches(36)

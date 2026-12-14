@@ -154,3 +154,8 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - The organisers' size is 2 ft x 3 ft. The 22.84 x 32.68 in template is rescaled at the end of build_poster.py (x by 1.051, y by 1.102, fonts by 1.051, pictures keep their aspect ratio).
 - Results rewritten as bulleted blocks with column definitions (A events, B followed A, lift, lift year 1/2, q year 2), device codes replaced by names, the whole house meter no longer mentioned, the resolution limit set on its own line, and the hour of day section now states its purpose and what 13% / 11% / 10% mean (uniform guess over 16 states is 6%).
 - Added an Aim paragraph to the Introduction, removed the asterisks from two headings, removed the "New here" line from Algorithm 1. Conclusions set to 15.5 pt to give Results room.
+
+## 2026-12-14 poster v14: Results rewritten in plain sentences
+- Each Results bullet now defines its own terms without repeating them (B followed A, lift, q, lift year 1 and 2), gives denominators, and names the five added anomaly types (wrong hour, spike, stuck voltage, drift, missing follower). No bracketed numbers remain.
+- Added a black separator line between Results and Conclusion, and renamed the heading to Conclusion.
+- Row 3 of the template table must stay above zero height, otherwise the renderer pushes the Methodology block down. Results text is 11.5 pt before the 1.05 rescale.
