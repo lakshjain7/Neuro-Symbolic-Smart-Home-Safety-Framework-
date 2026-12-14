@@ -163,3 +163,7 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 ## 2026-12-14 poster v15: larger print sizes, less content
 - Printed sizes (build size x 1.05): Results text 15.5 pt (was 12), tables 14.7 pt, Methodology 14.7 pt (was 12.6), Conclusion 17.3 pt, References 16.8 pt.
 - Cut: Results text about halved; AMPds2 table reduced to 3 rows and q year 2 column removed; the count equation (e3) and the pulse ratio text trimmed; missing follower rule moved to the left Methodology column.
+
+## 2026-12-14 poster v16: 18 pt minimum body text
+- Build sizes x 1.05 give printed sizes: Results, Methodology, Conclusion 18.1 pt, tables 17.3 pt, References 17.3 pt, Introduction 18.9 pt, Abstract 27 pt.
+- Cut to fit: Results tables reduced to 2 rows (board, AMPds2), q columns removed, hour figure shows the TV and the fridge only, Detection text halved, Methodology reduced to the equations and one or two sentences each, Data Acquisition table reduced to 2 columns (15.8 pt), the two figures redrawn with larger labels.
