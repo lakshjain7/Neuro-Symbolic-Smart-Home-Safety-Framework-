@@ -159,3 +159,7 @@ Every result carries a data-source tag: **[real]** = measured on the PZEM rig,
 - Each Results bullet now defines its own terms without repeating them (B followed A, lift, q, lift year 1 and 2), gives denominators, and names the five added anomaly types (wrong hour, spike, stuck voltage, drift, missing follower). No bracketed numbers remain.
 - Added a black separator line between Results and Conclusion, and renamed the heading to Conclusion.
 - Row 3 of the template table must stay above zero height, otherwise the renderer pushes the Methodology block down. Results text is 11.5 pt before the 1.05 rescale.
+
+## 2026-12-14 poster v15: larger print sizes, less content
+- Printed sizes (build size x 1.05): Results text 15.5 pt (was 12), tables 14.7 pt, Methodology 14.7 pt (was 12.6), Conclusion 17.3 pt, References 16.8 pt.
+- Cut: Results text about halved; AMPds2 table reduced to 3 rows and q year 2 column removed; the count equation (e3) and the pulse ratio text trimmed; missing follower rule moved to the left Methodology column.
