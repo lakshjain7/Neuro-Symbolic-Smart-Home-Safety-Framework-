@@ -25,7 +25,7 @@ def runs(par, parts, size, color=None):
         r = par.add_run(); r.text = san(txt); r.font.size = Pt(size); r.font.bold = bold; r.font.italic = ital; r.font.name = FONT
         if color: r.font.color.rgb = RGBColor(*color)
 
-def add(cell, parts, size=24, align=PP_ALIGN.LEFT, after=4, color=None):
+def add(cell, parts, size=24, align=PP_ALIGN.JUSTIFY, after=4, color=None):
     tf = cell.text_frame; par = tf.add_paragraph(); par.alignment = align; par.space_before = Pt(0); par.space_after = Pt(after); par.line_spacing = 1.0
     if isinstance(parts, str): parts = [(parts, False, False)]
     runs(par, parts, size, color); return par
@@ -106,17 +106,19 @@ def est(parts, sz, width_in):
             if cur and cur + sp + wl > wpt: lines += 1; cur = wl
             else: cur += (sp if cur else 0) + wl
     return lines * sz * 1.17 / 72
-def tbox(x, y, w, blocks, sz, after=5, fill=None):
+def tbox(x, y, w, blocks, sz, after=5, fill=None, just=True):
     """blocks: list of parts lists. Returns bottom y."""
     h = sum(est(b, sz, w) + after / 72 for b in blocks) + 0.05
     bx = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h)); f_ = bx.text_frame; f_.word_wrap = True
     f_.margin_left = f_.margin_right = Inches(0.05); f_.margin_top = f_.margin_bottom = Inches(0.02)
     if fill: bx.fill.solid(); bx.fill.fore_color.rgb = RGBColor(*fill); bx.line.color.rgb = RGBColor(0x1F, 0x5F, 0xA8)
     for k, parts in enumerate(blocks):
-        par = f_.paragraphs[0] if k == 0 else f_.add_paragraph(); par.space_before = Pt(0); par.space_after = Pt(after); par.line_spacing = 1.0; runs(par, parts, sz)
+        par = f_.paragraphs[0] if k == 0 else f_.add_paragraph(); par.space_before = Pt(0); par.space_after = Pt(after); par.line_spacing = 1.0
+        if just: par.alignment = PP_ALIGN.JUSTIFY
+        runs(par, parts, sz)
     return y + h
 def head(x, y, text):
-    return tbox(x, y, 9.4, [[B(text)]], 20, after=0) + 0.04
+    return tbox(x, y, 9.4, [[B(text)]], 20, after=0, just=False) + 0.04
 def eqpic(name, x, y, colw, scale=0.9):
     im = Image.open(os.path.join(HERE, "eq", name + ".png")); w, h = im.size[0] / 300 * scale, im.size[1] / 300 * scale
     if w > colw: h *= colw / w; w = colw
